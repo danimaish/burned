@@ -79,3 +79,14 @@ end $$;
 
 grant execute on function public.crear_grupo(text, text) to authenticated;
 grant execute on function public.unirse(text, text) to authenticated;
+
+-- Permisos (los proyectos nuevos de Supabase no los dan por defecto)
+grant usage on schema public to authenticated;
+grant select on public.grupos to authenticated;
+grant select, update, delete on public.miembros to authenticated;
+grant select, insert, update, delete on public.compartido to authenticated;
+revoke all on public.grupos, public.miembros, public.compartido from anon;
+revoke execute on function public.crear_grupo(text, text) from anon, public;
+revoke execute on function public.unirse(text, text) from anon, public;
+revoke execute on function public.es_miembro(uuid) from anon, public;
+grant execute on function public.es_miembro(uuid) to authenticated;
