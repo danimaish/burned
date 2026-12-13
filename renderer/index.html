@@ -173,7 +173,7 @@ button.pc-op:hover{background:#ffffff80;border-color:#262b45}.pc-op.actual{borde
 @container (max-width:520px){.calcbody{grid-template-columns:1fr}}.mcp{container-type:inline-size}
 .fg3{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px}.fg3 label{font-size:12.5px}.fg3 input,.fg3 select{min-height:34px}
 .megachk{display:flex!important;flex-direction:row;align-items:center;gap:6px;align-self:end;min-height:34px;color:var(--ink);font-weight:700}.megachk input{width:20px;min-height:20px}
-.quick{display:flex;flex-wrap:wrap;gap:4px}.qbtn{min-height:0;padding:0;width:40px;height:40px;display:grid;place-items:center;background:var(--panel2,#0000000a);border:1px solid var(--line);border-radius:10px}.qbtn .mini-spr{margin:0;width:40px;height:40px}
+.quick{display:flex;flex-wrap:wrap;gap:4px}.qbtn.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.srcbar{display:grid;gap:6px}.srcbar select,.srcbar input{min-height:36px}.qbtn{min-height:0;padding:0;width:40px;height:40px;display:grid;place-items:center;background:var(--panel2,#0000000a);border:1px solid var(--line);border-radius:10px}.qbtn .mini-spr{margin:0;width:40px;height:40px}
 .mcp .moves input{min-height:34px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -548,11 +548,19 @@ function statTable(c,X){const n=NAT[c.nature]||[];const tot=STATS.reduce((a,x)=>
  return `<table class="mcst"><thead><tr><th></th><th>Base</th><th>Puntos</th><th>Mod.</th><th>Total</th></tr></thead><tbody>${STATS.map((x,si)=>{const cls=n[0]===x?'up':n[1]===x?'down':'';const bo=si?c.boosts[x]||0:0;const fin=si===0?X.stats[0]:stage(X.stats[si],bo);return `<tr class="${cls}"><th>${SN[x]}</th><td class="muted">${X.s.bs[si]}</td><td><input data-ev="${x}" inputmode="numeric" value="${c.evs[x]||0}" aria-label="Puntos de ${SN[x]}"></td><td>${si?`<select data-bo="${x}" aria-label="Modificador de ${SN[x]}">${[6,5,4,3,2,1,0,-1,-2,-3,-4,-5,-6].map(v=>`<option value="${v}"${bo===v?' selected':''}>${v>0?'+'+v:v}</option>`).join('')}</select>`:''}</td><td class="fin${bo>0?' bup':bo<0?' bdn':''}">${Math.floor(fin)}</td></tr>`}).join('')}</tbody></table><div class="tiny ${tot>66?'warn':'muted'} sttot" style="text-align:right">${tot}/66 puntos</div>`}
 function liveStats(box,c){const X=combatant(c);box.querySelectorAll('.mcst tbody tr').forEach((tr,si)=>{const bo=si?c.boosts[STATS[si]]||0:0;const f=tr.querySelector('.fin');f.textContent=Math.floor(si?stage(X.stats[si],bo):X.stats[0]);f.className='fin'+(bo>0?' bup':bo<0?' bdn':'')});const tot=STATS.reduce((a,x)=>a+(+c.evs[x]||0),0);const tt=box.querySelector('.sttot');if(tt){tt.textContent=tot+'/66 puntos';tt.className='tiny sttot '+(tot>66?'warn':'muted')}}
 function editFields(c,M,abil){return `<div class="fg fg3"><label>Naturaleza<select data-k="nature">${opts(Object.keys(NAT).map(nn=>[nn,nn+(NAT[nn].length?` (+${SN[NAT[nn][0]]} −${SN[NAT[nn][1]]})`:'')]),c.nature)}</select></label><label>Objeto<input data-k="item" list="itemsc" value="${esc(c.item)}" autocomplete="off"></label><label>Habilidad<select data-k="ability">${opts(abil.map(a=>[a,a]),c.mega&&M?M.abil[0]:c.ability)}</select></label><label>Estado<select data-k="status">${opts([['','Sano'],['brn','Quemado'],['par','Paralizado']],c.status)}</select></label><label>PS %<input data-k="hp" inputmode="numeric" value="${c.hp}"></label>${M?`<label class="megachk"><input type="checkbox" data-k="mega" ${c.mega?'checked':''}> Mega</label>`:''}</div>`}
+const CT={a:{src:null,imp:[]},d:{src:'',imp:[]}};
+function srcOf(k){if(CT[k].src==null)CT[k].src=(teamById(S.cfg.team)||S.teams[0]||{}).id||'';return CT[k].src}
+function srcSets(k){const x=srcOf(k);if(x==='imp')return CT[k].imp;if(x){const t=teamById(x);return t?teamSets(t):[]}return [...new Map(S.teams.flatMap(t=>teamSets(t)).map(s=>[s.species,s])).values()].slice(0,18)}
+async function impTeam(k){const box=document.querySelector(`[data-side="${k}"]`);const u=(box.querySelector('[data-impurl]')||{}).value||'';let txt=(box.querySelector('[data-imptext]')||{}).value||'';
+ try{const link=(u+' '+txt).match(/https?:\/\/pokepast\.es\/[0-9a-f]{8,}/i);if(link&&!parseTeam(txt).length){if(!DESK)throw new Error('Abre el enlace y pega el texto');const j=await DESK.pokepaste(link[0]);txt=String(j.paste||'').replace(/\r/g,'')}
+  const sets=parseTeam(txt);if(!sets.length)throw new Error('No encuentro Pokémon en ese equipo');CT[k].imp=sets;CT[k].edit=false;C[k]=fromSet(sets[0]);CT[k].text=txt;render();toast(sets.length+' Pokémon cargados en '+(k==='a'?'el atacante':'el defensor'))}catch(e){toast('No se pudo importar: '+(e&&e.message||e))}}
 function panel(k,title){const c=C[k];const s0=sp(c.species);const M=megaOf(c);const X=combatant(c);const ls=s0?(D.LS[s0.id]||[]).map(i=>D.mk[i]):[];
  const abil=(M&&c.mega?M.abil:s0?s0.abil:[]);
- const quick=[...new Map(S.teams.flatMap(t=>teamSets(t)).map(s=>[s.species,s])).values()].slice(0,12);
+ const src=srcOf(k);const quick=srcSets(k);
  return `<div class="card mcp" data-side="${k}"><div class="mcp-head">${sprite(X.s.name,'png','mcp-spr')}<div class="mcp-id"><span class="tiny muted sp">${title}</span><input data-k="species" list="dexc" value="${esc(c.species)}" autocomplete="off" aria-label="Pokémon"><span class="row" style="gap:4px">${X.types.map(tyChip).join('')}</span></div></div>
- ${quick.length?`<div class="quick">${quick.map((s,i)=>`<button class="qbtn" data-quick="${k}|${i}" title="${esc(s.species)}">${sprite(s.species,'png','mini-spr')}</button>`).join('')}</div>`:''}
+ <div class="srcbar"><select data-src="${k}" aria-label="Equipo para este lado">${opts([['','Todos mis equipos'],...S.teams.map(t=>[t.id,t.name]),['imp','Importar equipo…']],src)}</select>
+ ${src==='imp'&&CT[k].imp.length&&!CT[k].edit?`<button class="sm ghost" data-impnew="${k}">Importar otro equipo</button>`:src==='imp'?`<input data-impurl placeholder="Enlace de pokepast.es" autocomplete="off" inputmode="url"><textarea data-imptext placeholder="…o pega aquí el equipo en formato Showdown" rows="3">${esc(CT[k].text||'')}</textarea><button class="sm pri" data-impgo="${k}">Cargar equipo</button>`:''}</div>
+ ${quick.length?`<div class="quick">${quick.map((s,i)=>`<button class="qbtn${toId(s.species)===toId(c.species)?' on':''}" data-quick="${k}|${i}" title="${esc(s.species)}">${sprite(s.species,'png','mini-spr')}</button>`).join('')}</div>`:src==='imp'?'':'<div class="tiny muted">Este equipo está vacío.</div>'}
  <div class="calcbody"><div>${statTable(c,X)}</div><div style="display:grid;gap:8px;align-content:start">${editFields(c,M,abil)}
  <datalist id="mv${k}">${ls.map(m=>`<option value="${esc(D.M[m][0])}">`).join('')}</datalist>
  <div class="moves">${[0,1,2,3].map(i=>`<input data-mv="${i}" list="mv${k}" value="${esc(c.moves[i]||'')}" placeholder="Movimiento ${i+1}" autocomplete="off">`).join('')}</div></div></div></div>`}
@@ -574,7 +582,7 @@ function calcOut(){const A=combatant(C.a),B=combatant(C.d),F=C.field;const sa=st
 R.calcAfter=()=>{calcOut();
  for(const box of document.querySelectorAll('[data-side]')){const k=box.dataset.side;const c=C[k];
   box.addEventListener('input',e=>{const t=e.target;if(t.dataset.ev){c.evs[t.dataset.ev]=Math.max(0,Math.min(32,+t.value||0))}else if(t.dataset.mv)c.moves[+t.dataset.mv]=t.value;else if(t.dataset.k==='hp')c.hp=Math.max(1,Math.min(100,+t.value||100));else if(t.dataset.k==='item'){c.item=t.value}else return;liveStats(box,c);calcOut()});
-  box.addEventListener('change',e=>{const t=e.target;if(t.dataset.bo){c.boosts[t.dataset.bo]=+t.value;liveStats(box,c);calcOut()}else if(t.dataset.k==='species'){if(sp(t.value)){C[k]=blank(t.value);render()}}else if(t.dataset.k==='mega'){c.mega=t.checked;render()}else if(t.dataset.k==='item'){c.mega=!!megaOf(c);render()}else if(['ability','nature','status'].includes(t.dataset.k)){c[t.dataset.k]=t.value;render()}})}}
+  box.addEventListener('change',e=>{const t=e.target;if(t.dataset.src!=null){CT[k].src=t.value;const ss=srcSets(k);if(t.value&&ss.length)C[k]=fromSet(ss[0]);render();return}if(t.dataset.bo){c.boosts[t.dataset.bo]=+t.value;liveStats(box,c);calcOut()}else if(t.dataset.k==='species'){if(sp(t.value)){C[k]=blank(t.value);render()}}else if(t.dataset.k==='mega'){c.mega=t.checked;render()}else if(t.dataset.k==='item'){c.mega=!!megaOf(c);render()}else if(['ability','nature','status'].includes(t.dataset.k)){c[t.dataset.k]=t.value;render()}})}}
 
 /* MULTICALC */
 const MC={mine:[0,1],oppText:'',opp:['Gholdengo','Dragonite'],assume:'off',c:{},open:{m0:1,m1:1,o0:1,o1:1}};
@@ -818,6 +826,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  if(b.id==='ppgo'){ppImport();return}
  if(d.slot!=null&&editTeam&&view==='equipos'){editTeam.active=+d.slot;refreshTeam();return}
  if(d.pcsel){pcSel=d.pcsel;render();return}
+ if(d.impnew){CT[d.impnew].edit=true;render();return}
+ if(d.impgo){b.disabled=true;b.textContent='Cargando…';impTeam(d.impgo);return}
  if(d.mctoggle){MC.open[d.mctoggle]=!MC.open[d.mctoggle];render();return}
  if(d.mcreset){mcReset(d.mcreset);render();return}
  if(d.pcpage){pcPage+=+d.pcpage;pcSel=null;render();return}
@@ -844,7 +854,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  else if(a==='o-apply'){const r=O.res;const t=Object.assign({},teamById(O.team));const ss=teamSets(t);ss[O.mon]=Object.assign({},ss[O.mon],{evs:r.best.evs,nature:r.best.nat});t.text=exportTeam(ss);await save('teams',t);toast('Equipo actualizado')}
  else if(d.oadd){O.rivals=(O.rivals.trim()+'\n\n'+d.oadd).trim();render()}
  else if(a==='pdf-prep'){pdfPrep()}else if(a==='pdf-team'){pdfTeam(editTeam)}
- else if(a==='swap'){[C.a,C.d]=[C.d,C.a];render()}
+ else if(a==='swap'){[C.a,C.d]=[C.d,C.a];srcOf('a');[CT.a,CT.d]=[CT.d,CT.a];render()}
  else if(a==='publish')publish();else if(a==='unpublish'){try{await db.doc('squad/'+uid).delete()}catch{}}
  else if(d.edit)matchForm(Object.assign({},S.matches.find(m=>m.id===d.edit)));
  else if(d.delm){if(b.dataset.sure){del('matches',d.delm)}else{b.dataset.sure=1;b.textContent='¿Seguro?'}}
@@ -853,7 +863,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  else if(d.calc){saveCfg({team:d.calc});const ss=teamSets(teamById(d.calc));if(ss[0])C.a=fromSet(ss[0]);location.hash='calc'}
  else if(d.dt){if(b.dataset.sure)del('teams',d.dt);else{b.dataset.sure=1;b.textContent='¿Seguro?'}}
  else if(d.topc!=null){const s=parseTeam(editTeam.text)[+d.topc];if(s){await save('pc',s);toast('Guardado en Mi PC')}}
- else if(d.quick){const [k,i]=d.quick.split('|');const q=[...new Map(S.teams.flatMap(t=>teamSets(t)).map(s=>[s.species,s])).values()][+i];if(q){C[k]=fromSet(q);render()}}
+ else if(d.quick){const [k,i]=d.quick.split('|');const q=srcSets(k)[+i];if(q){C[k]=fromSet(q);render()}}
  else if(d.fw!=null){C.field.weather=d.fw;render()}else if(d.ft!=null){C.field.terrain=d.ft;render()}
  else if(d.pccopy)copy(exportSet(S.pc.find(s=>s.id===d.pccopy)));
  else if(d.pcdel)del('pc',d.pcdel);
