@@ -30,13 +30,13 @@ button.ghost{background:transparent;border:1px solid var(--line)}
 button.sm{min-height:34px;padding:0 10px;font-size:14px}
 button:disabled{opacity:.5;cursor:default}
 .top{background:var(--band);color:#fff;position:sticky;top:0;z-index:20}
-.bar{max-width:1240px;margin:auto;padding:10px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.bar{margin:auto;padding:6px 14px;display:flex;gap:16px;align-items:center;flex-wrap:nowrap}
 .brand{display:flex;gap:10px;align-items:center;color:#fff;text-decoration:none;font:700 24px "Chakra Petch",sans-serif}
-.brand svg{width:34px;height:34px}
-.sync{margin-left:auto;font-size:13px;color:#f3cfc4;display:flex;gap:6px;align-items:center}
+.brand svg{width:28px;height:28px}.top .brand{font-size:21px;flex:none}
+.sync{flex:none;font-size:13px;color:#f3cfc4;display:flex;gap:6px;align-items:center;white-space:nowrap}@media(max-width:1380px){.sync>span{display:none}}
 .sync i{width:8px;height:8px;border-radius:50%;background:#e4a08c}.sync.on i{background:#4fd39a}
-nav.tabs{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:auto;padding:0 12px 8px;scrollbar-width:none}
-nav.tabs a{flex:none;color:#f3d9d0;text-decoration:none;padding:8px 12px;border-radius:9px;font-weight:600;font-size:15px}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;flex:1 1 auto;min-width:0;margin:0;padding:0;scrollbar-width:none}
+nav.tabs a{flex:none;color:#f3d9d0;text-decoration:none;padding:6px 10px;border-radius:9px;font-weight:600;font-size:14.5px}
 nav.tabs a:hover{background:var(--band2)}nav.tabs a.on{background:var(--acc);color:#1d0703}
 main{max-width:1240px;margin:auto;padding:20px 16px 60px}
 .hero{background:var(--band);color:#fff;border-radius:18px;padding:22px;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-items:end;margin-bottom:18px;position:relative;overflow:hidden}
@@ -103,7 +103,7 @@ dialog::backdrop{background:#0009}
 .flex2{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 @media(max-width:760px){.flex2{grid-template-columns:minmax(0,1fr)}.brow{grid-template-columns:minmax(0,1fr) auto}.brow .track{grid-column:1/-1;order:3}}
 @media(max-width:600px){table{font-size:13px}.spgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.moves{grid-template-columns:1fr}}
-#play{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px;height:calc(100vh - var(--toph,100px));padding:12px}
+#play{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:8px;height:calc(100vh - var(--toph,100px));padding:8px}
 body:has(#play:not(.off)){overflow:hidden}
 #play.off{position:fixed;left:-20000px;top:0;width:1200px;height:800px}
 #sdview{width:100%;height:100%;border:0;border-radius:12px;overflow:hidden;background:#fff}
@@ -187,9 +187,9 @@ button.pc-op:hover{background:#ffffff80;border-color:#262b45}.pc-op.actual{borde
 <header class="top">
  <div class="bar">
   <a class="brand" href="#panel"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#ff8550" stroke-width="3"/><path d="M20 7c2 5 8 8 8 15a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5-1-5 0-9 1-12z" fill="#ff6224"/><path d="M20 21c2 2 3.5 3.5 3.5 5.5a3.5 3.5 0 0 1-7 0c0-2 2-3.5 3.5-5.5z" fill="#ffd0b8"/></svg>Burned</a>
+  <nav class="tabs" id="tabs"></nav>
   <span class="sync" id="sync"><i></i><span>Solo en este navegador</span></span>
  </div>
- <nav class="tabs" id="tabs"></nav>
 </header>
 <section id="play" class="off"></section>
 <main id="app"><p class="muted">Cargando la Pokédex de Champions…</p></main>
@@ -252,7 +252,7 @@ async function save(kind,obj){if(demo){toast('Estás viendo datos de ejemplo: no
  lsSet(kind,S[kind]);render()}
 async function del(kind,id){if(demo)return;S[kind]=S[kind].filter(x=>x.id!==id);lsSet(kind,S[kind]);if(DESK)DESK.save(kind,plain(S[kind]));if(cloud){try{await db.collection(`data/users/${uid}/lists/${kind}`).doc(id).delete()}catch{toast('No se pudo borrar en la nube')}}render()}
 async function saveCfg(patch){Object.assign(S.cfg,patch);lsSet('cfg',S.cfg);if(DESK)DESK.save('cfg',plain(S.cfg));if(cloud){try{await db.doc(`data/users/${uid}/cfg`).set(plain(S.cfg))}catch{}}}
-function setSync(on,txt){const e=$('#sync');e.classList.toggle('on',on);e.lastElementChild.textContent=txt}
+function setSync(on,txt){const e=$('#sync');e.classList.toggle('on',on);e.lastElementChild.textContent=txt;e.title=txt}
 let squad=[],squadReady=false;
 async function connect(){if(!window.claude||!window.claude.use)return;
  try{db=await window.claude.use('db');userCap=await window.claude.use('user');uid=userCap?await userCap.id():null}catch{db=null}
