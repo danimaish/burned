@@ -100,13 +100,30 @@ async function attach(contents, tracker) {
   try {
     if (!contents.getURL()) await contents.loadURL('about:blank');
     let frames = 0;
+    const dbg = contents.debugger;
+    // El cliente nuevo de Showdown abre la conexión dentro de un Worker: hay que engancharse
+    // también a los workers (y a lo que cuelgue de ellos) para ver sus frames.
+    const AUTO = { autoAttach: true, waitForDebuggerOnStart: true, flatten: true };
     const listen = async () => {
       if (contents.isDestroyed()) return;
-      if (!contents.debugger.isAttached()) contents.debugger.attach('1.3');
-      await contents.debugger.sendCommand('Network.enable');
+      if (!dbg.isAttached()) dbg.attach('1.3');
+      await dbg.sendCommand('Network.enable');
+      await dbg.sendCommand('Target.setAutoAttach', AUTO).catch((e) => tracker.log('autoAttach: ' + e.message));
       tracker.log('escuchando Showdown');
     };
-    contents.debugger.on('message', (_e, method, params) => {
+    const child = async (params) => {
+      const sid = params?.sessionId;
+      const info = params?.targetInfo || {};
+      tracker.log(`enganchado a ${info.type || '?'}: ${String(info.url || '').slice(0, 80)}`);
+      try {
+        await dbg.sendCommand('Network.enable', {}, sid).catch(() => {});
+        await dbg.sendCommand('Target.setAutoAttach', AUTO, sid).catch(() => {});
+      } finally {
+        if (params?.waitingForDebugger) await dbg.sendCommand('Runtime.runIfWaitingForDebugger', {}, sid).catch(() => {});
+      }
+    };
+    dbg.on('message', (_e, method, params) => {
+      if (method === 'Target.attachedToTarget') { child(params); return; }
       if (method === 'Network.webSocketCreated') tracker.log(`websocket: ${params?.url || ''}`);
       if (method === 'Network.webSocketFrameReceived') {
         if (++frames % 500 === 1) tracker.log(`frames recibidos: ${frames}`);
@@ -114,7 +131,7 @@ async function attach(contents, tracker) {
       }
     });
     // Si el depurador se suelta (recarga, cambio de proceso…), se vuelve a enganchar.
-    contents.debugger.on('detach', (_e, reason) => {
+    dbg.on('detach', (_e, reason) => {
       tracker.log(`depurador suelto (${reason}), reenganchando`);
       setTimeout(() => listen().catch((e) => tracker.log('no se pudo reenganchar: ' + e.message)), 1000);
     });
@@ -132,6 +149,18 @@ async function attach(contents, tracker) {
 function teamScript(name, paste, format) {
   return `(() => {
     try {
+      const P = window.PS, T = window.Teams;
+      if (P && P.teams && T && typeof T.import === 'function') {
+        const sets = T.import(${JSON.stringify(paste)});
+        if (!sets || !sets.length) return { ok: false, motivo: 'Showdown no ha entendido el equipo.' };
+        const packed = T.pack(sets);
+        const name = ${JSON.stringify(name)}, format = ${JSON.stringify(format)};
+        let t = P.teams.list.find(x => x.folder === 'Burned' && x.name === name);
+        if (t) { t.packedTeam = packed; t.format = format; t.iconCache = null; }
+        else P.teams.unshift({ name, format, folder: 'Burned', packedTeam: packed, iconCache: null, key: '', isBox: false });
+        P.teams.save();
+        return { ok: true };
+      }
       const S = window.Storage, a = window.app;
       if (!S || typeof S.importTeam !== 'function' || !a) return { ok: false, motivo: 'Showdown aún está cargando.' };
       const sets = S.importTeam(${JSON.stringify(paste)});
@@ -153,9 +182,11 @@ function teamScript(name, paste, format) {
 function saveReplayScript(roomId) {
   return `(() => {
     try {
+      const room = ${JSON.stringify(String(roomId))};
+      if (window.PS && typeof window.PS.send === 'function') { window.PS.send('/savereplay', room); return true; }
       const a = window.app;
       if (!a || typeof a.send !== 'function') return false;
-      a.send('/savereplay', ${JSON.stringify(String(roomId))});
+      a.send('/savereplay', room);
       return true;
     } catch (e) { return false; }
   })()`;

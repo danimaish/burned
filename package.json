@@ -1,7 +1,7 @@
 {
   "name": "burned",
   "productName": "Burned",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "description": "Burned: Pokémon Showdown dentro, partidas de VGC registradas solas, panel, calculadora, optimizador y más.",
   "main": "src/main.js",
   "private": true,
