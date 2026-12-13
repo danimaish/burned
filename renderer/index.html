@@ -35,7 +35,8 @@ button:disabled{opacity:.5;cursor:default}
 .brand svg{width:28px;height:28px}.top .brand{font-size:21px;flex:none}
 .sync{flex:none;font-size:13px;color:#f3cfc4;display:flex;gap:6px;align-items:center;white-space:nowrap}@media(max-width:1380px){.sync>span{display:none}}
 .sync i{width:8px;height:8px;border-radius:50%;background:#e4a08c}.sync.on i{background:#4fd39a}
-nav.tabs{display:flex;gap:2px;overflow-x:auto;flex:1 1 auto;min-width:0;margin:0;padding:0;scrollbar-width:none}
+nav.tabs{display:flex;gap:2px;flex:1 1 auto;min-width:0;margin:0;padding:0;align-items:center}
+.tabdd{position:relative;flex:none}.tabdd .caret{font-size:11px;opacity:.8}.ddmenu{display:none;position:absolute;top:100%;left:0;padding-top:6px;z-index:30}.ddmenu::before{content:"";position:absolute;inset:6px 0 0;background:var(--band);border:1px solid #ffffff1f;border-radius:12px;box-shadow:0 14px 30px #0006}.ddmenu a{position:relative;display:block;white-space:nowrap;margin:4px;padding:8px 14px!important}.ddmenu a.cur{background:var(--band2)}.tabdd:hover .ddmenu,.tabdd:focus-within .ddmenu{display:block}
 nav.tabs a{flex:none;color:#f3d9d0;text-decoration:none;padding:6px 10px;border-radius:9px;font-weight:600;font-size:14.5px}
 nav.tabs a:hover{background:var(--band2)}nav.tabs a.on{background:var(--acc);color:#1d0703}
 main{max-width:1240px;margin:auto;padding:20px 16px 60px}
@@ -177,7 +178,14 @@ button.pc-op:hover{background:#ffffff80;border-color:#262b45}.pc-op.actual{borde
 .gtop .gcode{font-size:14px;padding:4px 10px;border-radius:8px;background:var(--panel2)}.gtop .gcode b{letter-spacing:.18em;font-size:16px}
 .gteam,.gres{display:grid;gap:10px;align-content:start}.gteam.me,.gres.me{border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
 .glist{display:grid;gap:4px;margin-top:6px;max-height:260px;overflow:auto}.gm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;padding:3px 0;border-bottom:1px solid var(--line)}
-.gm .mons{display:flex}.gm .mini-spr{margin:-4px -6px}.gnote{flex-basis:100%;white-space:pre-wrap}.res-w,.res-l{font-weight:800;width:20px;text-align:center;border-radius:6px;color:#fff}.res-w{background:#2f9e44}.res-l{background:#c92a2a}
+.gm .mons,.gmu .mons{display:flex}.gmu{padding:6px 0;border-bottom:1px solid var(--line);display:grid;gap:3px}.gmu .mini-spr{margin:-4px -6px}.gm .mini-spr{margin:-4px -6px}.gnote{flex-basis:100%;white-space:pre-wrap}.res-w,.res-l{font-weight:800;width:20px;text-align:center;border-radius:6px;color:#fff}.res-w{background:#2f9e44}.res-l{background:#c92a2a}
+.subtabs{display:flex;gap:4px;margin:-2px 0 14px;border-bottom:1px solid var(--line)}.subtabs button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;min-height:40px;padding:0 14px;font-weight:700;color:var(--mute)}.subtabs button.on{color:var(--ink);border-bottom-color:var(--acc)}
+.mulist{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.mucard{display:grid;gap:4px;justify-items:start;padding:10px 12px;min-width:180px;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:14px}.mucard.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.mucard.new{border-style:dashed;place-content:center}.mucard .mons{display:flex}.mucard .mini-spr{margin:-4px -6px}
+.mutop{margin-bottom:12px}.murival{margin:12px 0 0}.muplans{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));margin-bottom:12px;align-items:start}.muplan{display:grid;gap:10px}
+.muadd{border-style:dashed;min-height:120px;font-weight:700;color:var(--mute)}
+.mupick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.mupk{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;column-gap:4px;text-align:left;padding:4px 8px 4px 2px;min-height:52px;border:1px solid var(--line);background:var(--panel);border-radius:12px}.mupk .mini-spr{grid-row:span 2;width:40px;height:40px;margin:0}.mupk span{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mupk em{font-style:normal;font-size:11.5px;color:var(--mute);font-weight:700}
+.mupk.lead{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--panel))}.mupk.lead em{color:var(--acc-ink)}.mupk.back{border-color:#3b6fd4;background:color-mix(in srgb,#3b6fd4 12%,var(--panel))}.mupk.back em{color:#3b6fd4}
+.mubring{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .quick{display:flex;flex-wrap:wrap;gap:4px}.qbtn.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.srcbar{display:grid;gap:6px}.srcbar select,.srcbar input{min-height:36px}.qbtn{min-height:0;padding:0;width:40px;height:40px;display:grid;place-items:center;background:var(--panel2,#0000000a);border:1px solid var(--line);border-radius:10px}.qbtn .mini-spr{margin:0;width:40px;height:40px}
 .mcp .moves input{min-height:34px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -246,11 +254,11 @@ const lsGet=k=>{try{return JSON.parse(localStorage.getItem('burned.'+k))}catch{r
 const lsSet=(k,v)=>{try{localStorage.setItem('burned.'+k,JSON.stringify(v))}catch{}};
 for(const k of KINDS)S[k]=lsGet(k)||[];S.cfg=lsGet('cfg')||{};
 const plain=o=>JSON.parse(JSON.stringify(o));
-async function save(kind,obj){if(demo){toast('Estás viendo datos de ejemplo: no se guardan');return}obj.id=obj.id||rid();obj.ts=obj.ts||Date.now();
+async function save(kind,obj){if(!demo&&kind==='matches'&&obj.team)setTimeout(()=>gAutoPush(obj.team),0);if(demo){toast('Estás viendo datos de ejemplo: no se guardan');return}obj.id=obj.id||rid();obj.ts=obj.ts||Date.now();
  const i=S[kind].findIndex(x=>x.id===obj.id);if(i>=0)S[kind][i]=obj;else S[kind].push(obj);
  if(DESK){DESK.save(kind,plain(S[kind])).catch(()=>toast('No se pudo guardar'))}else if(cloud){delete obj._local;try{await db.collection(`data/users/${uid}/lists/${kind}`).doc(obj.id).set(plain(obj))}catch(e){toast(e&&e.code==='quota_exceeded'?'Sin espacio en la nube: borra algunas partidas':'No se pudo guardar en la nube')}}else obj._local=true;
  lsSet(kind,S[kind]);render()}
-async function del(kind,id){if(demo)return;S[kind]=S[kind].filter(x=>x.id!==id);lsSet(kind,S[kind]);if(DESK)DESK.save(kind,plain(S[kind]));if(cloud){try{await db.collection(`data/users/${uid}/lists/${kind}`).doc(id).delete()}catch{toast('No se pudo borrar en la nube')}}render()}
+async function del(kind,id){if(demo)return;if(kind==='matches'){const m=S.matches.find(x=>x.id===id);if(m&&m.team)setTimeout(()=>gAutoPush(m.team),0)}S[kind]=S[kind].filter(x=>x.id!==id);lsSet(kind,S[kind]);if(DESK)DESK.save(kind,plain(S[kind]));if(cloud){try{await db.collection(`data/users/${uid}/lists/${kind}`).doc(id).delete()}catch{toast('No se pudo borrar en la nube')}}render()}
 async function saveCfg(patch){Object.assign(S.cfg,patch);lsSet('cfg',S.cfg);if(DESK)DESK.save('cfg',plain(S.cfg));if(cloud){try{await db.doc(`data/users/${uid}/cfg`).set(plain(S.cfg))}catch{}}}
 function setSync(on,txt){const e=$('#sync');e.classList.toggle('on',on);e.lastElementChild.textContent=txt;e.title=txt}
 let squad=[],squadReady=false;
@@ -344,11 +352,11 @@ function agg(list,keyFn){const m=new Map();for(const x of list){for(const k of [
 function opts(arr,sel,empty){return (empty!=null?`<option value="">${esc(empty)}</option>`:'')+arr.map(([v,l])=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(l)}</option>`).join('')}
 
 /* ---------- views ---------- */
-const VIEWS=[['panel','Panel'],['partidas','Partidas'],['equipos','Equipos'],['calc','Calculadora'],['multicalc','Multicalc'],['velocidad','Velocidades'],['evs','Optimizador'],['pc','Mi PC'],['sesiones','Sesiones'],['grupo','Grupo']];
+const VIEWS=[['panel','Panel'],['equipos','Equipos'],['calc','Calculadora'],['multicalc','Multicalc'],['evs','Optimizador'],['pc','Mi PC'],['grupo','Grupo']];const HIDDEN_TABS=['multicalc'];
 if(DESK){VIEWS.unshift(['jugar','Jugar'])}
 let view='panel';const F={session:'',team:'',sheet:'',opp:'',lead:''};
 function render(){if(!D)return;const h=location.hash.slice(1);view=VIEWS.some(v=>v[0]===h)?h:(DESK?'jugar':'panel');
- $('#tabs').innerHTML=VIEWS.map(([k,l])=>`<a href="#${k}" class="${k===view?'on':''}">${l}</a>`).join('');
+ $('#tabs').innerHTML=VIEWS.filter(([k])=>!HIDDEN_TABS.includes(k)).map(([k,l])=>k==='calc'?`<div class="tabdd"><a href="#calc" class="${view==='calc'||view==='multicalc'?'on':''}" aria-haspopup="true">${view==='multicalc'?'Multicalc':'Calculadora'} <span class="caret">▾</span></a><div class="ddmenu"><a href="#calc" class="${view==='calc'?'cur':''}">Calculadora 1v1</a><a href="#multicalc" class="${view==='multicalc'?'cur':''}">Multicalc 2v2</a></div></div>`:`<a href="#${k}" class="${k===view?'on':''}">${l}</a>`).join('');
  const banner=demo?`<div class="card row" style="margin-bottom:14px;border-color:var(--acc)"><b class="sp">Estás viendo datos de ejemplo. No se guarda nada.</b><button class="sm pri" data-act="demo-off">Volver a mis datos</button></div>`:'';
  if(DESK){$('#play').classList.toggle('off',view!=='jugar');$('#app').style.display=view==='jugar'?'none':'';if(view==='jugar'){drawLive();drawTools()}}
  $('#app').innerHTML=banner+(R[view]?R[view]():'');if(R[view+'After'])R[view+'After']()}
@@ -358,7 +366,6 @@ const R={};
 /* PANEL */
 R.panel=()=>{const list=filtered(F);const all=S.matches;
  const fil=`<div class="filters">
- <label>Sesión<select data-f="session">${opts(S.sessions.map(s=>[s.id,s.name]),F.session,'Todas')}</select></label>
  <label>Equipo<select data-f="team">${opts(S.teams.map(t=>[t.id,t.name]),F.team,'Todos')}</select></label>
  <label>Hoja de equipo<select data-f="sheet">${opts([['OTS','OTS (abierta)'],['CTS','CTS (cerrada)']],F.sheet,'OTS y CTS')}</select></label>
  <label>Rival lleva<select data-f="opp">${opts([...new Set(all.flatMap(m=>m.oppTeam||[]))].sort().map(x=>[x,x]),F.opp,'Cualquiera')}</select></label></div>`;
@@ -398,17 +405,16 @@ R.panelAfter=()=>{const svg=$('#elo');if(!svg)return;const pts=filtered(F).filte
  draw();if(R.ro)R.ro.disconnect();R.ro=new ResizeObserver(draw);R.ro.observe(svg)};
 
 /* PARTIDAS */
-R.partidas=()=>{const ms=S.matches.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0));
+function matchList(src){const ms=src.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0));
  const groups=[];const seen=new Map();for(const m of ms){if(m.setId&&seen.has(m.setId)){seen.get(m.setId).push(m);continue}const g=[m];if(m.setId)seen.set(m.setId,g);groups.push(g)}
  const row=m=>`<div class="item"><div class="row"><span class="badge ${m.result}">${m.result==='W'?'V':'D'}</span>${m.game?`<span class="chip">G${m.game}</span>`:''}<span class="chip">${esc(m.sheet||'CTS')}</span><span class="small muted">${esc(m.date)}</span>${+m.elo?`<span class="small">Elo <b>${esc(m.elo)}</b></span>`:''}<span class="sp"></span>
  ${/^https:\/\//.test(m.replay||'')?`<a class="small" href="${esc(m.replay)}" target="_blank" rel="noopener">Replay</a>`:''}<button class="sm ghost" data-edit="${esc(m.id)}">Editar</button><button class="sm ghost" data-delm="${esc(m.id)}">Borrar</button></div>
  <div class="flex2"><div><div class="tiny muted">Tus leads${m.back&&m.back.length?' · atrás':''}</div><div class="mons">${(m.leads||[]).map(monChip).join('')}${m.back&&m.back.length?'<span class="muted">·</span>'+m.back.map(monChip).join(''):''}</div></div>
  <div><div class="tiny muted">Rival ${esc(m.opp||'')}</div><div class="mons">${(m.oppTeam||[]).map(monChip).join('')}</div></div></div>${m.notes?`<div class="small" style="white-space:pre-wrap">${esc(m.notes)}</div>`:''}</div>`;
- return `<div class="row" style="margin-bottom:16px"><h1 class="sp">Partidas</h1><button data-act="csv">Copiar CSV</button><button data-act="import">Importar replay</button><button class="pri" data-act="new-match">Nueva partida</button></div>
- ${!ms.length?`<div class="card empty"><p>Registra tu primera partida o importa el log de una replay de Showdown.</p><button class="ghost" data-act="demo-on">Ver con datos de ejemplo</button></div>`:
- groups.map(g=>g.length>1||g[0].setId&&g[0].game?`<div class="setbox"><div class="sethead">Bo3 contra ${esc(g[0].opp||'rival')} <span class="badge ${g.filter(m=>m.result==='W').length>g.length/2?'W':'L'}">${g.filter(m=>m.result==='W').length}-${g.filter(m=>m.result!=='W').length}</span></div><div class="list">${g.sort((a,b)=>a.game-b.game).map(row).join('')}</div></div>`:`<div class="setbox list">${row(g[0])}</div>`).join('')}`};
+ return !ms.length?'':groups.map(g=>g.length>1||g[0].setId&&g[0].game?`<div class="setbox"><div class="sethead">Bo3 contra ${esc(g[0].opp||'rival')} <span class="badge ${g.filter(m=>m.result==='W').length>g.length/2?'W':'L'}">${g.filter(m=>m.result==='W').length}-${g.filter(m=>m.result!=='W').length}</span></div><div class="list">${g.sort((a,b)=>a.game-b.game).map(row).join('')}</div></div>`:`<div class="setbox list">${row(g[0])}</div>`).join('')}
+R.partidas=()=>`<div class="row" style="margin-bottom:16px"><h1 class="sp">Partidas</h1><button data-act="csv">Copiar CSV</button><button data-act="import">Importar replay</button><button class="pri" data-act="new-match">Nueva partida</button></div>${matchList(S.matches)||'<div class="card empty"><p>Aún no hay partidas.</p></div>'}`;
 
-function matchForm(m){m=m||{date:today(),result:'W',sheet:S.cfg.sheet||'OTS',team:S.cfg.team||(S.teams[0]||{}).id||'',leads:[],back:[],oppTeam:[],oppLeads:[],session:S.cfg.activeSession||'',game:0};
+function matchForm(m){m=m||{date:today(),result:'W',sheet:S.cfg.sheet||'OTS',team:(editTeam&&editTeam.id)||S.cfg.team||(S.teams[0]||{}).id||'',leads:[],back:[],oppTeam:[],oppLeads:[],session:S.cfg.activeSession||'',game:0};
  const t=teamById(m.team);const mine=teamSets(t).map(s=>s.species);const mineO=mine.map(x=>[x,x]);
  const sel=(name,v,list)=>`<select name="${name}">${opts(list,v||'','—')}</select>`;
  const dl=`<datalist id="dex">${Object.values(D.P).map(p=>`<option value="${esc(p[0])}">`).join('')}</datalist>`;
@@ -418,7 +424,7 @@ function matchForm(m){m=m||{date:today(),result:'W',sheet:S.cfg.sheet||'OTS',tea
  <label>Hoja de equipo<select name="sheet">${opts([['OTS','OTS (abierta)'],['CTS','CTS (cerrada)']],m.sheet)}</select></label>
  <label>Bo3<select name="game">${opts([['0','Partida suelta'],['1','Juego 1'],['2','Juego 2'],['3','Juego 3']],String(m.game||0))}</select></label></div>
  <div class="fg"><label>Tu equipo<select name="team">${opts(S.teams.map(x=>[x.id,x.name]),m.team,'Sin equipo')}</select></label>
- <label>Sesión<select name="session">${opts(S.sessions.map(s=>[s.id,s.name]),m.session,'Ninguna')}</select></label>
+ 
  <label>Elo tras la partida<input name="elo" inputmode="numeric" value="${esc(m.elo||'')}"></label></div>
  <div class="fg"><label>Lead 1${sel('l1',m.leads[0],mineO)}</label><label>Lead 2${sel('l2',m.leads[1],mineO)}</label><label>Atrás 1${sel('b1',(m.back||[])[0],mineO)}</label><label>Atrás 2${sel('b2',(m.back||[])[1],mineO)}</label></div>
  ${!mine.length?'<p class="note" style="margin:0">Elige un equipo guardado para poder marcar leads.</p>':''}
@@ -432,7 +438,7 @@ function matchForm(m){m=m||{date:today(),result:'W',sheet:S.cfg.sheet||'OTS',tea
   if(o.game>1&&!o.setId){const prev=S.matches.filter(x=>x.setId&&x.opp===o.opp&&x.id!==o.id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0))[0];o.setId=prev?prev.setId:rid()}else if(o.game===1&&!o.setId)o.setId=rid();else if(!o.game)o.setId='';
   saveCfg({team:o.team,sheet:o.sheet});$('#dlg').close();save('matches',o)};
  if(!$('#dlg').open)$('#dlg').showModal()}
-function collect(v,m){const norm=x=>{const s=sp(x);return s?s.name:String(x||'').trim()};return {date:v.date,result:v.result,sheet:v.sheet,game:+v.game,team:v.team,session:v.session,elo:+v.elo||0,leads:[v.l1,v.l2].filter(Boolean),back:[v.b1,v.b2].filter(Boolean),opp:v.opp.trim(),replay:v.replay.trim(),oppTeam:[0,1,2,3,4,5].map(i=>norm(v['o'+i])).filter(Boolean),oppLeads:[v.ol1,v.ol2].map(norm).filter(Boolean),notes:v.notes,mega:m.mega||''}}
+function collect(v,m){const norm=x=>{const s=sp(x);return s?s.name:String(x||'').trim()};return {date:v.date,result:v.result,sheet:v.sheet,game:+v.game,team:v.team,session:m.session||'',elo:+v.elo||0,leads:[v.l1,v.l2].filter(Boolean),back:[v.b1,v.b2].filter(Boolean),opp:v.opp.trim(),replay:v.replay.trim(),oppTeam:[0,1,2,3,4,5].map(i=>norm(v['o'+i])).filter(Boolean),oppLeads:[v.ol1,v.ol2].map(norm).filter(Boolean),notes:v.notes,mega:m.mega||''}}
 
 function importForm(){$('#dlg').innerHTML=`<form class="dlg" id="imf"><div class="row"><h2 class="sp" style="margin:0">Importar replay</h2><button type="button" class="ghost sm" data-close>Cerrar</button></div>
  <p class="small" style="margin:0">${DESK?'Pega el enlace de la replay y la descargamos nosotros. También vale pegar el log.':''}</p><p class="small" style="margin:0;${DESK?'display:none':''}">Abre la replay en Showdown, añade <b>.log</b> al final del enlace (por ejemplo <code>…/gen9championsvgc2026regmd-123456.log</code>), copia todo el texto y pégalo aquí. Sacamos tus leads, a quién llevaste, el equipo rival, la Mega, el resultado, el Elo y si fue OTS.</p>
@@ -456,6 +462,43 @@ function parseLog(txt,me){const L=String(txt).split('\n');const pl={};let side='
 
 /* EQUIPOS */
 let editTeam=null;
+/* PARTIDAS Y MATCHUPS DEL EQUIPO */
+function teamMatches(id){const ms=S.matches.filter(m=>m.team===id);const w=ms.filter(m=>m.result==='W').length;
+ return `<div class="row" style="margin-bottom:12px">${ms.length?`<span class="disp" style="font-size:30px;color:var(--acc-ink)">${pct(w,ms.length)}%</span><span class="muted">${w}-${ms.length-w}</span>`:''}<span class="sp"></span><button data-act="import">Importar replay</button><button class="pri" data-act="new-match">Nueva partida</button></div>
+ ${matchList(ms)||'<div class="card empty"><p>Aún no hay partidas con este equipo. Las que juegues en la pestaña Jugar con él se guardan aquí solas.</p></div>'}`}
+const MU_STATES=['','lead','back'];
+function muGet(id){const t=teamById(id);if(!t)return null;t.matchups=t.matchups||[];return t}
+let muTimer=null;function muSave(id,rerender){const t=teamById(id);if(!t)return;clearTimeout(muTimer);muTimer=setTimeout(()=>{save('teams',t);gAutoPush(id)},rerender?0:600);if(rerender)render()}
+function matchupsView(id){const t=muGet(id);if(!t)return '';const mine=teamSets(t);const cur=t.matchups.find(m=>m.id===editTeam.mu)||null;
+ const list=`<div class="mulist">${t.matchups.map(m=>{const rs=parseTeam(m.text||'');return `<button class="mucard${cur&&cur.id===m.id?' on':''}" data-mu="${esc(m.id)}"><b>${esc(m.name||'Rival')}</b><span class="mons">${rs.map(x=>sprite(x.species,'png','mini-spr')).join('')}</span><span class="tiny muted">${m.plans.length>1?'Plan A y B':'Plan A'}</span></button>`}).join('')}<button class="mucard new" data-act="mu-new"><b>+ Nuevo matchup</b><span class="tiny muted">Pokepaste o equipo pegado</span></button></div>`;
+ if(!cur)return list+(t.matchups.length?'<p class="muted">Elige un matchup para ver tu plan.</p>':'');
+ const rs=parseTeam(cur.text||'');
+ const planCol=(pl,pi)=>{const st=i=>pl.lead.includes(i)?'lead':pl.back.includes(i)?'back':'';const pick=(arr)=>arr.map(i=>mine[i]).filter(Boolean);
+  return `<div class="card muplan"><div class="row"><h3 class="sp" style="margin:0">Plan ${'AB'[pi]}</h3><span class="sp"></span>${cur.plans.length>1?`<button class="sm ghost" data-mudelplan="${pi}">Quitar</button>`:''}</div>
+  <div class="mupick">${mine.map((x,i)=>{const s0=st(i);return `<button class="mupk ${s0}" data-mupk="${pi}|${i}" title="Toca para cambiar: delante, detrás o no lo llevas">${sprite((megaOf(x)||{}).name||x.species,'png','mini-spr')}<span>${esc(x.species)}</span><em>${s0==='lead'?'Delante':s0==='back'?'Detrás':'—'}</em></button>`}).join('')}</div>
+  <div class="mubring"><div><span class="tiny muted">Delante</span><div class="mons">${pick(pl.lead).map(x=>monChip(x.species)).join('')||'<span class="tiny muted">Elige 2</span>'}</div></div><div><span class="tiny muted">Detrás</span><div class="mons">${pick(pl.back).map(x=>monChip(x.species)).join('')||'<span class="tiny muted">Elige 2</span>'}</div></div></div>
+  <label>Notas del plan<textarea data-munote="${pi}" rows="4" placeholder="Turno 1, a quién apuntar, cuándo megaevolucionar…">${esc(pl.notes||'')}</textarea></label></div>`};
+ return list+`<div class="card mutop"><div class="row"><input class="tb-name" data-muname value="${esc(cur.name||'')}" placeholder="Nombre del rival o arquetipo" style="font-size:18px"><span class="sp"></span><button class="sm" data-act="mu-calc">Calcular contra</button><button class="sm ghost" data-act="mu-edit">Cambiar equipo rival</button><button class="sm ghost" data-act="mu-del">Borrar</button></div>
+ ${cur.editing?`<div style="display:grid;gap:8px;margin-top:10px"><input data-muurl placeholder="Enlace de pokepast.es" value="${esc(cur.paste||'')}"><textarea data-mutext rows="6" placeholder="…o pega el equipo rival en formato Showdown">${esc(cur.text||'')}</textarea><div class="row"><button class="pri sm" data-act="mu-load">Cargar equipo rival</button></div></div>`:
+ `<div class="slots murival">${rs.map(x=>{const M=megaOf(x);const S0=M||sp(x.species);return `<div class="slot">${sprite(M?M.name:x.species,'png','slot-img')}<span class="slot-info"><b>${esc(x.species)}</b><span class="dots">${(S0?S0.types:[]).map(ty=>`<i style="background:${TC[ty]}" title="${TES[ty]}"></i>`).join('')}</span><span class="slot-item">${esc(x.item||'')}</span></span></div>`}).join('')}</div>`}</div>
+ <div class="muplans">${cur.plans.map(planCol).join('')}${cur.plans.length<2?'<button class="card muadd" data-act="mu-addplan">+ Añadir plan B</button>':''}</div>
+ <div class="card"><label>Notas generales<textarea data-munotes rows="4" placeholder="Amenazas, qué vigilar, qué hizo este rival en otras partidas…">${esc(cur.notes||'')}</textarea></label></div>`}
+async function muLoad(id,mu){const box=document;let txt=($('[data-mutext]')||{}).value||'';const u=($('[data-muurl]')||{}).value||'';
+ const link=(u+' '+txt).match(/https?:\/\/pokepast\.es\/[0-9a-f]{8,}/i);let title='';
+ if(link&&!parseTeam(txt).length){if(!DESK)throw new Error('Pega el texto del equipo');const j=await DESK.pokepaste(link[0]);txt=String(j.paste||'').replace(/\r/g,'');title=j.title||''}
+ if(!parseTeam(txt).length)throw new Error('No encuentro Pokémon en ese equipo');mu.text=txt;mu.paste=link?link[0]:'';if(title&&!mu.name)mu.name=title;mu.editing=false}
+async function muAct(a,b){const t=muGet(editTeam.id);if(!t)return;const cur=t.matchups.find(m=>m.id===editTeam.mu);
+ try{if(a==='mu-new'){const m={id:rid(),name:'',paste:'',text:'',plans:[{lead:[],back:[],notes:''}],notes:'',editing:true};t.matchups.push(m);editTeam.mu=m.id;muSave(t.id,true)}
+ else if(!cur)return;
+ else if(a==='mu-load'){if(b){b.disabled=true;b.textContent='Cargando…'}await muLoad(t.id,cur);muSave(t.id,true)}
+ else if(a==='mu-edit'){cur.editing=!cur.editing;render()}
+ else if(a==='mu-addplan'){cur.plans.push({lead:cur.plans[0].lead.slice(),back:cur.plans[0].back.slice(),notes:''});muSave(t.id,true)}
+ else if(a==='mu-del'){if(b&&!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro?';return}t.matchups=t.matchups.filter(m=>m!==cur);editTeam.mu=null;muSave(t.id,true)}
+ else if(a==='mu-calc'){const ss=parseTeam(cur.text||'');if(!ss.length)return toast('Carga primero el equipo rival');ensureCalc();CT.d={src:'imp',imp:ss,text:cur.text,edit:false};C.d=fromSet(ss[0]);const my=teamSets(t);if(my.length){CT.a={src:t.id,imp:[]};C.a=fromSet(my[0])}location.hash='calc'}
+ }catch(e){toast('No se pudo: '+(e.message||e));if(b){b.disabled=false;b.textContent='Cargar equipo rival'}}}
+function muPick(pi,i){const t=muGet(editTeam.id);const cur=t&&t.matchups.find(m=>m.id===editTeam.mu);if(!cur)return;const pl=cur.plans[pi];
+ const now=pl.lead.includes(i)?'lead':pl.back.includes(i)?'back':'';pl.lead=pl.lead.filter(x=>x!==i);pl.back=pl.back.filter(x=>x!==i);
+ const next=now===''?(pl.lead.length<2?'lead':pl.back.length<2?'back':''):now==='lead'?(pl.back.length<2?'back':''):'';if(next)pl[next].push(i);muSave(t.id,true)}
 /* SPRITES Y ARENA */
 const SPR='https://play.pokemonshowdown.com/sprites/';
 function spriteId(name){const s=sp(name);if(!s)return toId(name);const b=s.base||s.name;const f=s.base&&s.name!==s.base?s.name.slice(b.length+1):'';return toId(b)+(f?'-'+toId(f):'')}
@@ -495,9 +538,11 @@ function typeTable(sets){const mons=sets.map(s=>megaOf(s)||sp(s.species)).filter
  const hits=TYPES.filter(d=>[...cov].some(a=>eff1(a,d)===2));const miss=TYPES.filter(d=>!hits.includes(d));
  return `<div class="card"><h3>Debilidades y resistencias</h3><div class="scroll"><table><thead><tr><th>Ataque</th>${mons.map(m=>`<th class="c">${esc(m.name.replace(/-Mega.*/,' M'))}</th>`).join('')}<th class="c">Débiles</th><th class="c">Resisten</th></tr></thead><tbody>${rows}</tbody></table></div></div>
  <div class="card"><h3>Cobertura ofensiva</h3><p class="small">Tus ataques golpean de forma supereficaz a <b>${hits.length} de 18</b> tipos.</p><div class="row">${hits.map(tyChip).join(' ')}</div>${miss.length?`<p class="small" style="margin-bottom:4px">Sin golpe supereficaz contra:</p><div class="row">${miss.map(tyChip).join(' ')}</div>`:''}</div>`}
-function teamEditor(){const t=editTeam;
- return `<div class="tb-bar"><button class="ghost sm" data-act="close-team">← Equipos</button><input id="tname" class="tb-name" value="${esc(t.name||'')}" placeholder="Nombre del equipo"><span class="sp"></span><button class="sm" data-act="copy-team">Exportar</button><button class="sm" data-act="pdf-team">PDF</button><button class="sm ghost" data-act="team-pc">Todo a Mi PC</button>${t.id?'<button class="sm" data-act="share-team">Compartir</button>':''}<button class="sm pri" data-act="save-team">Guardar</button></div>
- <div id="tarena"></div><div id="tslots"></div>
+function teamEditor(){const t=editTeam;const tab=t.id?(t.tab||'equipo'):'equipo';
+ const sub=t.id?`<div class="subtabs">${[['equipo','Equipo'],['partidas','Partidas ('+S.matches.filter(m=>m.team===t.id).length+')'],['matchups','Matchups ('+((teamById(t.id)||{}).matchups||[]).length+')']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-ttab="${k}">${l}</button>`).join('')}</div>`:'';
+ const bar=`<div class="tb-bar"><button class="ghost sm" data-act="close-team">← Equipos</button><input id="tname" class="tb-name" value="${esc(t.name||'')}" placeholder="Nombre del equipo"><span class="sp"></span><button class="sm" data-act="copy-team">Exportar</button><button class="sm" data-act="pdf-team">PDF</button><button class="sm ghost" data-act="team-pc">Todo a Mi PC</button>${t.id?'<button class="sm" data-act="share-team">Compartir</button>':''}<button class="sm pri" data-act="save-team">Guardar</button></div>`;
+ if(tab==='partidas')return bar+sub+teamMatches(t.id);if(tab==='matchups')return bar+sub+matchupsView(t.id);
+ return bar+sub+`<div id="tarena"></div><div id="tslots"></div>
  <div class="flex2" style="margin-bottom:16px"><div id="tdetail"></div>
  <div class="card" style="display:grid;gap:10px;align-content:start"><div style="display:grid;gap:6px"><label>Enlace de Pokepaste<input id="tpp" placeholder="https://pokepast.es/…" autocomplete="off" inputmode="url"></label><div class="row" id="tppbox"></div></div>
  <label>Equipo en formato Showdown<textarea id="ttext" style="min-height:260px" placeholder="Incineroar @ Sitrus Berry&#10;Ability: Intimidate&#10;EVs: 32 HP / 2 Atk / 32 SpD&#10;Careful Nature&#10;- Fake Out&#10;…">${esc(t.text||'')}</textarea></label>
@@ -811,9 +856,11 @@ R.sesiones=()=>`<div class="row" style="margin-bottom:6px"><h1 class="sp">Sesion
 /* GRUPO */
 let names={};
 /* GRUPO EN LA NUBE (escritorio) */
+function gTeamPayload(t,note){return {name:t.name,text:t.text,note:note||'',matches:S.matches.filter(m=>m.team===t.id).map(slimMatch),matchups:(t.matchups||[]).map(m=>({name:m.name,text:m.text,paste:m.paste,notes:m.notes,plans:m.plans}))}}
+const gPushT={};function gAutoPush(id){if(!DESK||!id)return;const sh=(S.cfg.gshared||{})[id];if(!sh)return;clearTimeout(gPushT[id]);gPushT[id]=setTimeout(async()=>{const t=teamById(id);if(!t)return;try{await DESK.cloud('put',{grupo:sh.g,tipo:'team',id,datos:gTeamPayload(t,sh.note)})}catch{}},1500)}
 const G={groups:null,cur:null,members:[],items:[],me:null,err:'',busy:false,other:false};
 async function gcall(op,args){const r=await DESK.cloud(op,args);if(r&&r.me)G.me=r.me;if(r&&r.error)throw new Error(r.error);return r?r.data:null}
-async function gLoad(){G.busy=true;G.err='';try{G.groups=await gcall('groups')||[];G.cur=G.groups.find(g=>g.id===S.cfg.group)||G.groups[0]||null;if(G.cur){const [m,it]=await Promise.all([gcall('members',{grupo:G.cur.id}),gcall('items',{grupo:G.cur.id})]);G.members=m||[];G.items=it||[]}}catch(e){G.err=String(e.message||e)}G.busy=false;if(view==='grupo')render()}
+async function gLoad(){G.busy=true;G.err='';G.at=Date.now();try{G.groups=await gcall('groups')||[];G.cur=G.groups.find(g=>g.id===S.cfg.group)||G.groups[0]||null;if(G.cur){const [m,it]=await Promise.all([gcall('members',{grupo:G.cur.id}),gcall('items',{grupo:G.cur.id})]);G.members=m||[];G.items=it||[]}}catch(e){G.err=String(e.message||e)}G.busy=false;if(view==='grupo')render()}
 const gName=id=>{const m=G.members.find(x=>x.user_id===id);return id===G.me?'Tú':m?m.nombre:'Alguien'};
 function gMyName(){return S.cfg.gname||(SD&&SD.user)||''}
 function slimMatch(m){return {date:m.date||'',opp:m.opp||'',result:m.result||'',oppTeam:m.oppTeam||[],leads:m.leads||[],notes:m.notes||'',elo:m.elo||'',format:m.format||''}}
@@ -825,6 +872,7 @@ function gTeamCard(x){const d=x.datos||{};const ss=parseTeam(d.text||'');const m
  <button class="tcard-arena" data-gopen="${esc(x.user_id+'|'+x.id)}" aria-label="Ver ${esc(d.name||'equipo')}">${arenaHTML(ss,null,true)}</button>
  ${d.note?`<p class="small" style="margin:0;white-space:pre-wrap">${esc(d.note)}</p>`:''}
  ${ms.length?`<details><summary class="small" style="cursor:pointer;font-weight:700">Partidas (${ms.length})</summary><div class="glist">${ms.slice(0,40).map(m=>`<div class="gm"><span class="res-${m.result==='W'?'w':'l'}">${m.result==='W'?'V':'D'}</span><span>${esc(m.opp||'Rival')}</span><span class="mons">${(m.oppTeam||[]).map(o=>sprite(o,'png','mini-spr')).join('')}</span>${m.notes?`<span class="tiny muted gnote">${esc(m.notes)}</span>`:''}</div>`).join('')}</div></details>`:''}
+ ${Array.isArray(d.matchups)&&d.matchups.length?`<details><summary class="small" style="cursor:pointer;font-weight:700">Matchups (${d.matchups.length})</summary><div class="glist">${d.matchups.map(m=>{const rs=parseTeam(m.text||'');const my=ss;return `<div class="gmu"><div class="row"><b class="small">${esc(m.name||'Rival')}</b><span class="mons">${rs.map(o=>sprite(o.species,'png','mini-spr')).join('')}</span></div>${(m.plans||[]).map((pl,pi)=>`<div class="tiny"><b>Plan ${'AB'[pi]}:</b> ${(pl.lead||[]).map(i=>my[i]?esc(my[i].species):'').join(' + ')||'—'} <span class="muted">delante</span> · ${(pl.back||[]).map(i=>my[i]?esc(my[i].species):'').join(' + ')||'—'} <span class="muted">detrás</span>${pl.notes?`<div class="muted" style="white-space:pre-wrap">${esc(pl.notes)}</div>`:''}</div>`).join('')}${m.notes?`<div class="tiny muted" style="white-space:pre-wrap">${esc(m.notes)}</div>`:''}</div>`}).join('')}</div></details>`:''}
  <div class="row"><button class="sm" data-gcopy2="${esc(x.user_id+'|'+x.id)}">Copiar</button>${mine?`<button class="sm ghost" data-gunshare="${esc(x.id)}">Dejar de compartir</button>`:`<button class="sm ghost" data-gsave2="${esc(x.user_id+'|'+x.id)}">Guardar en mis equipos</button><button class="sm ghost" data-gcalc="${esc(x.user_id+'|'+x.id)}">Calcular contra</button>`}</div></div>`}
 function gItem(key){const [u,id]=key.split('|');return G.items.find(x=>x.user_id===u&&x.id===id&&x.tipo==='team')}
 function grupoDesk(){const head=`<div class="row" style="margin-bottom:6px"><h1 class="sp">Grupo</h1><span class="sp"></span>${G.cur?`<button class="ghost sm" data-act="grefresh">${G.busy?'Actualizando…':'Actualizar'}</button>`:''}</div>`;
@@ -835,14 +883,14 @@ function grupoDesk(){const head=`<div class="row" style="margin-bottom:6px"><h1 
  const rc=x=>{const d=x.datos||{};return `<div class="card gres${x.user_id===G.me?' me':''}"><div class="row"><b>${esc(gName(x.user_id))}</b><span class="sp"></span><span class="tiny muted">${new Date(x.actualizado).toLocaleDateString('es')}</span></div><div class="row" style="align-items:baseline"><span class="disp" style="font-size:30px;color:var(--acc-ink)">${esc(d.wr??0)}%</span><span class="muted">${esc(d.w??0)}-${esc(d.l??0)}${d.elo?` · Elo ${esc(d.elo)}`:''}</span></div>${d.lead?`<div class="small"><span class="muted">Lead favorito:</span> ${String(d.lead).split(' + ').map(monChip).join(' ')}</div>`:''}${d.threat?`<div class="small"><span class="muted">Su mayor problema:</span> ${monChip(d.threat)}</div>`:''}${d.note?`<p class="small" style="margin:0">${esc(d.note)}</p>`:''}</div>`};
  return head+`${G.err?`<p class="warn">${esc(G.err)}</p>`:''}<div class="card gtop"><div class="row">${G.groups.length>1?`<select data-gsel aria-label="Grupo">${opts(G.groups.map(g=>[g.id,g.nombre]),G.cur.id)}</select>`:`<h2 class="sp" style="margin:0">${esc(G.cur.nombre)}</h2>`}<span class="gcode" title="Pásale este código a tus compañeros">Código <b>${esc(G.cur.codigo)}</b></span><button class="sm" data-act="gcopycode">Copiar código</button><span class="sp"></span><button class="sm ghost" data-act="gother">Crear o unirme a otro</button><button class="sm ghost" data-act="gleave">Salir del grupo</button></div>
  <div class="row" style="margin-top:8px">${G.members.map(m=>`<span class="chip">${esc(m.user_id===G.me?m.nombre+' (tú)':m.nombre)}</span>`).join('')}</div></div>
- <div class="flex2" style="margin:16px 0"><div class="card" style="display:grid;gap:10px;align-content:start"><h3 style="margin:0">Compartir una preparación</h3><label>Equipo<select id="gshteam">${opts(S.teams.map(t=>[t.id,t.name]),S.cfg.team||'')}</select></label><label>Nota para el grupo<textarea id="gshnote" rows="2" placeholder="Cómo se juega, leads, amenazas…"></textarea></label><label class="row" style="display:flex;color:var(--ink);font-weight:600"><input type="checkbox" id="gshm" checked style="width:20px;min-height:20px"> Incluir mis partidas con este equipo</label><button class="pri" data-act="gshare">Compartir con el grupo</button></div>
+ <div class="flex2" style="margin:16px 0"><div class="card" style="display:grid;gap:10px;align-content:start"><h3 style="margin:0">Compartir una preparación</h3><label>Equipo<select id="gshteam">${opts(S.teams.map(t=>[t.id,t.name]),S.cfg.team||'')}</select></label><label>Nota para el grupo<textarea id="gshnote" rows="2" placeholder="Cómo se juega, leads, amenazas…"></textarea></label><p class="note" style="margin:0">Se comparten también sus partidas y su matchup planner, y se actualizan solos cuando juegas o cambias algo.</p><button class="pri" data-act="gshare">Compartir con el grupo</button></div>
  <div class="card" style="display:grid;gap:10px;align-content:start"><h3 style="margin:0">Mi resumen de ladder</h3><p class="small muted" style="margin:0">Récord, Elo, lead favorito y el Pokémon que más te cuesta, sacado de tus partidas.</p><label>Nota<input id="gresnote" value="${esc(myRes&&myRes.datos&&myRes.datos.note||'')}" placeholder="¿Quién juega esta noche?"></label><div class="row"><button class="pri" data-act="gpub">${myRes?'Actualizar':'Publicar'} resumen</button>${myRes?'<button class="ghost" data-act="gunpub">Quitar</button>':''}</div></div></div>
  ${res.length?`<h3 class="sp">Ladder del grupo</h3><div class="grid" style="margin-bottom:16px">${res.map(rc).join('')}</div>`:''}
  <h3 class="sp">Preparaciones compartidas</h3>${teams.length?`<div class="grid">${teams.map(gTeamCard).join('')}</div>`:'<div class="card empty"><p>Nadie ha compartido un equipo todavía.</p></div>'}`}
 async function gAct(a,d,b){const busy=t=>{if(b){b.disabled=true;b.textContent=t}};
  try{if(a==='gcreate'){const yo=$('#gyo1').value.trim();if(!yo)return toast('Pon tu nombre');busy('Creando…');const g=await gcall('create',{nombre:$('#gnew').value.trim()||'Grupo',yo});saveCfg({group:g.id,gname:yo});G.other=false;toast('Grupo creado. Código: '+g.codigo)}
  else if(a==='gjoin'){const yo=$('#gyo2').value.trim(),c=$('#gcode').value.trim();if(!yo||!c)return toast('Pon el código y tu nombre');busy('Uniendo…');const g=await gcall('join',{codigo:c,yo});saveCfg({group:g.id,gname:yo});G.other=false;toast('Te has unido a '+g.nombre)}
- else if(a==='gshare'){const t=teamById($('#gshteam').value);if(!t)return toast('Elige un equipo');busy('Compartiendo…');const ms=$('#gshm').checked?S.matches.filter(m=>m.team===t.id).map(slimMatch):[];await gcall('put',{grupo:G.cur.id,tipo:'team',id:t.id,datos:{name:t.name,text:t.text,note:$('#gshnote').value.slice(0,600),matches:ms}});toast('Compartido con el grupo')}
+ else if(a==='gshare'){const t=teamById($('#gshteam').value);if(!t)return toast('Elige un equipo');busy('Compartiendo…');const note=$('#gshnote').value.slice(0,600);await gcall('put',{grupo:G.cur.id,tipo:'team',id:t.id,datos:gTeamPayload(t,note)});saveCfg({gshared:Object.assign({},S.cfg.gshared,{[t.id]:{g:G.cur.id,note}})});toast('Compartido. Sus partidas y matchups se irán actualizando solos.')}
  else if(a==='gpub'){busy('Publicando…');await gcall('put',{grupo:G.cur.id,tipo:'resumen',id:'yo',datos:Object.assign(gSummary(),{note:$('#gresnote').value.slice(0,200)})});toast('Resumen publicado')}
  else if(a==='gunpub'){await gcall('del',{grupo:G.cur.id,tipo:'resumen',id:'yo'})}
  else if(a==='gleave'){const g=G.cur;simpleDlg(`<h2 style="margin:0">¿Salir de ${esc(g.nombre)}?</h2><p>Lo que compartiste deja de verse en el grupo.</p>`,async()=>{try{await gcall('leave',{grupo:g.id});saveCfg({group:''});G.groups=null}catch(e){toast('No se pudo: '+e.message)}gLoad()},'Salir');return}
@@ -865,7 +913,7 @@ R.grupo=()=>{if(DESK)return grupoDesk();if(!cloud)return `<h1 style="margin-bott
  <p class="note" style="margin:0">Para que un amigo pueda publicar, compártele esta app con permiso de Colaborador desde el botón Compartir.</p></div>
  ${mine?card(mine,true):'<div class="card empty"><p>Aún no has publicado tu resumen.</p></div>'}</div>
  ${!squadReady?'<p class="muted">Cargando el grupo…</p>':others.length?`<div class="grid">${others.map(x=>card(x,false)).join('')}</div>`:'<div class="card empty"><p>Ninguno de tus amigos ha publicado todavía.</p></div>'}`};
-R.grupoAfter=async()=>{if(DESK){if(G.groups==null&&!G.busy&&!G.err)gLoad();return}if(!cloud||!userCap||!userCap.profiles)return;const ids=squad.map(x=>x.id).filter(i=>i!==uid&&!names[i]);if(!ids.length)return;try{const ps=await userCap.profiles(ids);let ch=false;for(const i of ids){const n=ps&&ps[i]&&ps[i].name;if(n){names[i]=n;ch=true}}if(ch)document.querySelectorAll('[data-name]').forEach(e=>{if(names[e.dataset.name]&&e.textContent!=='Tú')e.textContent=names[e.dataset.name]})}catch{}};
+R.grupoAfter=async()=>{if(DESK){if(!G.busy&&G.err!=='sin-config'&&Date.now()-(G.at||0)>8000)gLoad();return}if(!cloud||!userCap||!userCap.profiles)return;const ids=squad.map(x=>x.id).filter(i=>i!==uid&&!names[i]);if(!ids.length)return;try{const ps=await userCap.profiles(ids);let ch=false;for(const i of ids){const n=ps&&ps[i]&&ps[i].name;if(n){names[i]=n;ch=true}}if(ch)document.querySelectorAll('[data-name]').forEach(e=>{if(names[e.dataset.name]&&e.textContent!=='Tú')e.textContent=names[e.dataset.name]})}catch{}};
 async function publish(){const ms=S.matches;const w=ms.filter(m=>m.result==='W').length;const e=ms.filter(m=>+m.elo).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
  const ld=agg(ms,m=>m.leads&&m.leads.length===2?m.leads.slice().sort().join(' + '):null).sort((a,b)=>b.n-a.n)[0];const th=agg(ms,m=>m.oppTeam||[]).filter(o=>o.n>=3).sort((a,b)=>a.w/a.n-b.w/b.n)[0];
  const t=teamById($('#gteam').value);const doc={w,l:ms.length-w,wr:pct(w,ms.length),elo:e.length?+e[e.length-1].elo:0,lead:ld?ld.k:'',threat:th?th.k:'',team:t?t.text:'',teamName:t?t.name:'',note:$('#gnote').value.slice(0,280),updated:Date.now()};
@@ -884,10 +932,15 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  if(['gcreate','gjoin','gshare','gpub','gunpub','gleave','gcopycode','gother','gback'].includes(d.act)){gAct(d.act,d,b);return}
  if(d.act==='grefresh'){G.err='';gLoad();render();return}
  if(d.gcopy2){const x=gItem(d.gcopy2);if(x)copy(x.datos.text||'');return}
- if(d.gsave2){const x=gItem(d.gsave2);if(x){save('teams',{name:(x.datos.name||'Equipo')+' de '+gName(x.user_id),text:x.datos.text||''});toast('Guardado en tus equipos')}return}
+ if(d.gsave2){const x=gItem(d.gsave2);if(x){save('teams',{name:(x.datos.name||'Equipo')+' de '+gName(x.user_id),text:x.datos.text||'',matchups:(x.datos.matchups||[]).map(m=>Object.assign({id:rid(),plans:[{lead:[],back:[],notes:''}]},m))});toast('Guardado en tus equipos')}return}
  if(d.gcalc){const x=gItem(d.gcalc);if(x){const ss=parseTeam(x.datos.text||'');if(ss.length){ensureCalc();CT.d={src:'imp',imp:ss,text:x.datos.text,edit:false};C.d=fromSet(ss[0]);location.hash='calc'}}return}
  if(d.gopen){const x=gItem(d.gopen);if(x){const ss=parseTeam(x.datos.text||'');simpleDlg(`<h2 style="margin:0">${esc(x.datos.name||'Equipo')}</h2><div class="slots" style="grid-template-columns:repeat(3,minmax(0,1fr))">${slotsHTML(ss,null).replace(/<div class="slot empty">.*?<\/div>/g,'')}</div><textarea readonly rows="10">${esc(x.datos.text||'')}</textarea>`,()=>{save('teams',{name:(x.datos.name||'Equipo')+' de '+gName(x.user_id),text:x.datos.text||''});toast('Guardado en tus equipos')},'Guardar en mis equipos')}return}
- if(d.gunshare){gcall('del',{grupo:G.cur.id,tipo:'team',id:d.gunshare}).then(gLoad).catch(e=>toast('No se pudo: '+e.message));return}
+ if(d.gunshare){const gs=Object.assign({},S.cfg.gshared);delete gs[d.gunshare];saveCfg({gshared:gs});gcall('del',{grupo:G.cur.id,tipo:'team',id:d.gunshare}).then(gLoad).catch(e=>toast('No se pudo: '+e.message));return}
+ if(d.ttab){editTeam.tab=d.ttab;render();return}
+ if(d.mu){editTeam.mu=d.mu;render();return}
+ if(['mu-new','mu-load','mu-edit','mu-addplan','mu-del','mu-calc'].includes(d.act)){muAct(d.act,b);return}
+ if(d.mupk){const [pi,i]=d.mupk.split('|').map(Number);muPick(pi,i);return}
+ if(d.mudelplan!=null){const t=muGet(editTeam.id);const cur=t.matchups.find(m=>m.id===editTeam.mu);cur.plans.splice(+d.mudelplan,1);muSave(t.id,true);return}
  if(d.impnew){CT[d.impnew].edit=true;render();return}
  if(d.impgo){b.disabled=true;b.textContent='Cargando…';impTeam(d.impgo);return}
  if(d.mctoggle){MC.open[d.mctoggle]=!MC.open[d.mctoggle];render();return}
@@ -905,7 +958,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  else if(a==='csv')copy(csv());else if(a==='prep')copy(prepSheet());
  else if(a==='new-team'){editTeam={name:'',text:''};location.hash='equipos';render()}
  else if(a==='close-team'){editTeam=null;render()}
- else if(a==='save-team'){if(!editTeam.name.trim())editTeam.name='Equipo '+(S.teams.length+1);const t={id:editTeam.id,name:editTeam.name.trim(),text:editTeam.text,ts:editTeam.ts};await save('teams',t);editTeam=Object.assign({},t);if(!S.cfg.team)saveCfg({team:t.id});toast('Equipo guardado');render()}
+ else if(a==='save-team'){if(!editTeam.name.trim())editTeam.name='Equipo '+(S.teams.length+1);const t=Object.assign({},teamById(editTeam.id)||{},{id:editTeam.id,name:editTeam.name.trim(),text:editTeam.text,ts:editTeam.ts});await save('teams',t);editTeam=Object.assign({},t,{tab:editTeam.tab,mu:editTeam.mu});gAutoPush(t.id);if(!S.cfg.team)saveCfg({team:t.id});toast('Equipo guardado');render()}
  else if(a==='copy-team')copy(exportTeam(parseTeam(editTeam.text)));
  else if(a==='share-team')shareTeam(editTeam.id);
  else if(a==='team-pc'){for(const s of parseTeam(editTeam.text))await save('pc',s);toast('Sets guardados en Mi PC')}
@@ -938,6 +991,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  else if(d.gcopy)copy((squad.find(x=>x.id===d.gcopy)||{}).team||'');
  else if(d.gsave){const x=squad.find(y=>y.id===d.gsave);if(x){await save('teams',{name:(x.teamName||'Equipo')+' de '+(names[x.id]||'un amigo'),text:x.team});toast('Guardado en tus equipos')}}
 });
+document.addEventListener('input',e=>{const t=e.target;if(!editTeam||!editTeam.id)return;const tm=teamById(editTeam.id);const cur=tm&&(tm.matchups||[]).find(m=>m.id===editTeam.mu);if(!cur)return;if(t.dataset.munote!=null)cur.plans[+t.dataset.munote].notes=t.value;else if(t.dataset.munotes!=null)cur.notes=t.value;else if(t.dataset.muname!=null)cur.name=t.value;else return;muSave(tm.id)});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.gsel!=null){saveCfg({group:t.value});gLoad();return}if(t.dataset.impprep!=null){if(t.files[0])importPrep(t.files[0]);t.value='';return}if(t.dataset.f!=null){F[t.dataset.f]=t.value;render()}else if(t.dataset.ff){C.field[t.dataset.ff]=t.checked;render()}});
 
 /* ---------- boot ---------- */
