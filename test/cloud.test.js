@@ -58,3 +58,30 @@ test('solo acepta URLs de Supabase', () => {
   fs.writeFileSync(path.join(dir, 'cloud-config.json'), JSON.stringify({ url: 'https://abc.supabase.co/', anon: 'k' }));
   assert.deepEqual(loadConfig(dir), { url: 'https://abc.supabase.co', anon: 'k' });
 });
+
+test('usuario sin @ se convierte en email interno', () => {
+  const { toEmail, fromEmail } = require('../src/cloud');
+  assert.equal(toEmail('Dani_VGC'), 'dani_vgc@usuarios.burned.app');
+  assert.equal(fromEmail('dani_vgc@usuarios.burned.app'), 'dani_vgc');
+  assert.throws(() => toEmail('a'));
+});
+
+test('login con Google usa PKCE y un callback local', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'burned-'));
+  const calls = [];
+  const fetchImpl = async (url, opt) => {
+    calls.push({ url, body: opt.body });
+    return { ok: true, status: 200, json: async () => ({ access_token: 'g', refresh_token: 'r', expires_in: 3600, user: { id: 'ug', email: 'dani@gmail.com', is_anonymous: false } }) };
+  };
+  let opened = '';
+  const openExternal = (u) => { opened = u; const cb = new URL(u).searchParams.get('redirect_to'); require('http').get(cb + '?code=abc', (res) => res.resume()); };
+  const c = createCloud({ config: { url: 'https://x.supabase.co', anon: 'anon' }, sessionFile: path.join(dir, 'nube.json'), fetchImpl, openExternal, callbackPort: 53999 });
+  const acc = await c.call('google');
+  assert.match(opened, /provider=google/);
+  assert.match(opened, /code_challenge_method=s256/);
+  const tok = calls.find((x) => x.url.includes('grant_type=pkce'));
+  assert.equal(JSON.parse(tok.body).auth_code, 'abc');
+  assert.ok(JSON.parse(tok.body).code_verifier.length >= 43);
+  assert.equal(acc.anon, false);
+  assert.equal(acc.email, 'dani@gmail.com');
+});

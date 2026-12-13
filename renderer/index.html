@@ -186,6 +186,9 @@ button.pc-op:hover{background:#ffffff80;border-color:#262b45}.pc-op.actual{borde
 .mupick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.mupk{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;column-gap:4px;text-align:left;padding:4px 8px 4px 2px;min-height:52px;border:1px solid var(--line);background:var(--panel);border-radius:12px}.mupk .mini-spr{grid-row:span 2;width:40px;height:40px;margin:0}.mupk span{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mupk em{font-style:normal;font-size:11.5px;color:var(--mute);font-weight:700}
 .mupk.lead{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--panel))}.mupk.lead em{color:var(--acc-ink)}.mupk.back{border-color:#3b6fd4;background:color-mix(in srgb,#3b6fd4 12%,var(--panel))}.mupk.back em{color:#3b6fd4}
 .mubring{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acct{flex:none;min-height:32px;padding:0 12px;border-radius:999px;background:var(--band2);color:#fff;border:1px solid #ffffff26;font-weight:700;font-size:13.5px}.acct.in::before{content:"●";color:#5fd38d;margin-right:6px;font-size:10px;vertical-align:2px}.acct:hover{border-color:var(--acc)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:44px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;border-radius:12px;font-weight:700}.gbtn:hover{background:#f7f7f7}
+.orsep{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:12.5px}.orsep::before,.orsep::after{content:"";flex:1;border-top:1px solid var(--line)}
 .quick{display:flex;flex-wrap:wrap;gap:4px}.qbtn.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.srcbar{display:grid;gap:6px}.srcbar select,.srcbar input{min-height:36px}.qbtn{min-height:0;padding:0;width:40px;height:40px;display:grid;place-items:center;background:var(--panel2,#0000000a);border:1px solid var(--line);border-radius:10px}.qbtn .mini-spr{margin:0;width:40px;height:40px}
 .mcp .moves input{min-height:34px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -196,7 +199,7 @@ button.pc-op:hover{background:#ffffff80;border-color:#262b45}.pc-op.actual{borde
  <div class="bar">
   <a class="brand" href="#panel"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#ff8550" stroke-width="3"/><path d="M20 7c2 5 8 8 8 15a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5-1-5 0-9 1-12z" fill="#ff6224"/><path d="M20 21c2 2 3.5 3.5 3.5 5.5a3.5 3.5 0 0 1-7 0c0-2 2-3.5 3.5-5.5z" fill="#ffd0b8"/></svg>Burned</a>
   <nav class="tabs" id="tabs"></nav>
-  <span class="sync" id="sync"><i></i><span>Solo en este navegador</span></span>
+  <button class="acct" id="acct" type="button" data-act="acct" hidden>Iniciar sesión</button><span class="sync" id="sync"><i></i><span>Solo en este navegador</span></span>
  </div>
 </header>
 <section id="play" class="off"></section>
@@ -254,12 +257,12 @@ const lsGet=k=>{try{return JSON.parse(localStorage.getItem('burned.'+k))}catch{r
 const lsSet=(k,v)=>{try{localStorage.setItem('burned.'+k,JSON.stringify(v))}catch{}};
 for(const k of KINDS)S[k]=lsGet(k)||[];S.cfg=lsGet('cfg')||{};
 const plain=o=>JSON.parse(JSON.stringify(o));
-async function save(kind,obj){if(!demo&&kind==='matches'&&obj.team)setTimeout(()=>gAutoPush(obj.team),0);if(demo){toast('Estás viendo datos de ejemplo: no se guardan');return}obj.id=obj.id||rid();obj.ts=obj.ts||Date.now();
+async function save(kind,obj){if(!demo&&kind==='matches'&&obj.team)setTimeout(()=>gAutoPush(obj.team),0);if(demo){toast('Estás viendo datos de ejemplo: no se guardan');return}obj.id=obj.id||rid();obj.ts=obj.ts||Date.now();obj.upd=Date.now();
  const i=S[kind].findIndex(x=>x.id===obj.id);if(i>=0)S[kind][i]=obj;else S[kind].push(obj);
- if(DESK){DESK.save(kind,plain(S[kind])).catch(()=>toast('No se pudo guardar'))}else if(cloud){delete obj._local;try{await db.collection(`data/users/${uid}/lists/${kind}`).doc(obj.id).set(plain(obj))}catch(e){toast(e&&e.code==='quota_exceeded'?'Sin espacio en la nube: borra algunas partidas':'No se pudo guardar en la nube')}}else obj._local=true;
+ if(DESK){DESK.save(kind,plain(S[kind])).catch(()=>toast('No se pudo guardar'));syncPush(kind)}else if(cloud){delete obj._local;try{await db.collection(`data/users/${uid}/lists/${kind}`).doc(obj.id).set(plain(obj))}catch(e){toast(e&&e.code==='quota_exceeded'?'Sin espacio en la nube: borra algunas partidas':'No se pudo guardar en la nube')}}else obj._local=true;
  lsSet(kind,S[kind]);render()}
-async function del(kind,id){if(demo)return;if(kind==='matches'){const m=S.matches.find(x=>x.id===id);if(m&&m.team)setTimeout(()=>gAutoPush(m.team),0)}S[kind]=S[kind].filter(x=>x.id!==id);lsSet(kind,S[kind]);if(DESK)DESK.save(kind,plain(S[kind]));if(cloud){try{await db.collection(`data/users/${uid}/lists/${kind}`).doc(id).delete()}catch{toast('No se pudo borrar en la nube')}}render()}
-async function saveCfg(patch){Object.assign(S.cfg,patch);lsSet('cfg',S.cfg);if(DESK)DESK.save('cfg',plain(S.cfg));if(cloud){try{await db.doc(`data/users/${uid}/cfg`).set(plain(S.cfg))}catch{}}}
+async function del(kind,id){if(demo)return;if(kind==='matches'){const m=S.matches.find(x=>x.id===id);if(m&&m.team)setTimeout(()=>gAutoPush(m.team),0)}S[kind]=S[kind].filter(x=>x.id!==id);lsSet(kind,S[kind]);if(DESK){const dl=S.cfg._del=S.cfg._del||{};(dl[kind]=dl[kind]||{})[id]=Date.now();DESK.save(kind,plain(S[kind]));syncPush(kind);saveCfg({})}if(cloud){try{await db.collection(`data/users/${uid}/lists/${kind}`).doc(id).delete()}catch{toast('No se pudo borrar en la nube')}}render()}
+async function saveCfg(patch){Object.assign(S.cfg,patch);S.cfg._upd=Date.now();if(DESK)syncPush('cfg');lsSet('cfg',S.cfg);if(DESK)DESK.save('cfg',plain(S.cfg));if(cloud){try{await db.doc(`data/users/${uid}/cfg`).set(plain(S.cfg))}catch{}}}
 function setSync(on,txt){const e=$('#sync');e.classList.toggle('on',on);e.lastElementChild.textContent=txt;e.title=txt}
 let squad=[],squadReady=false;
 async function connect(){if(!window.claude||!window.claude.use)return;
@@ -352,7 +355,7 @@ function agg(list,keyFn){const m=new Map();for(const x of list){for(const k of [
 function opts(arr,sel,empty){return (empty!=null?`<option value="">${esc(empty)}</option>`:'')+arr.map(([v,l])=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(l)}</option>`).join('')}
 
 /* ---------- views ---------- */
-const VIEWS=[['panel','Panel'],['equipos','Equipos'],['calc','Calculadora'],['multicalc','Multicalc'],['evs','Optimizador'],['pc','Mi PC'],['grupo','Grupo']];const HIDDEN_TABS=['multicalc'];
+const VIEWS=[['panel','Panel'],['partidas','Partidas'],['equipos','Equipos'],['calc','Calculadora'],['multicalc','Multicalc'],['evs','Optimizador'],['pc','Mi PC'],['grupo','Grupo']];const HIDDEN_TABS=['multicalc'];
 if(DESK){VIEWS.unshift(['jugar','Jugar'])}
 let view='panel';const F={session:'',team:'',sheet:'',opp:'',lead:''};
 function render(){if(!D)return;const h=location.hash.slice(1);view=VIEWS.some(v=>v[0]===h)?h:(DESK?'jugar':'panel');
@@ -855,6 +858,40 @@ R.sesiones=()=>`<div class="row" style="margin-bottom:6px"><h1 class="sp">Sesion
 
 /* GRUPO */
 let names={};
+/* CUENTA Y SINCRONIZACIÓN (escritorio) */
+let ACC=null;const SYNC_T={};let syncing=false;
+const logged=()=>ACC&&!ACC.anon;
+function drawAcct(){const b=$('#acct');if(!b||!DESK)return;b.hidden=false;b.textContent=logged()?ACC.name||'Mi cuenta':'Iniciar sesión';b.classList.toggle('in',!!logged())}
+async function accInit(){try{const r=await DESK.cloud('account');if(r&&r.error==='sin-config')return;ACC=r&&r.data;drawAcct();if(logged())await syncAll()}catch{}drawAcct()}
+function mergeList(a,b,del){const m=new Map();const t=x=>x.upd||x.ts||0;for(const x of [...(a||[]),...(b||[])]){if(!x||!x.id)continue;const c=m.get(x.id);if(!c||t(x)>t(c))m.set(x.id,x)}return [...m.values()].filter(x=>!(del&&del[x.id]>=t(x)))}
+async function syncAll(){if(!logged()||syncing)return;syncing=true;setSync(true,'Sincronizando…');
+ try{const r=await DESK.cloud('pull');if(r.error)throw new Error(r.error);const rem={};for(const x of r.data||[])rem[x.tipo]=x.contenido;
+  const rc=rem.cfg||{};const del={};for(const k of KINDS)del[k]=Object.assign({},(rc._del||{})[k],(S.cfg._del||{})[k]);
+  S.cfg=(rc._upd||0)>(S.cfg._upd||0)?Object.assign({},S.cfg,rc):Object.assign({},rc,S.cfg);S.cfg._del=del;
+  for(const k of KINDS){S[k]=mergeList(S[k],rem[k],del[k]);await DESK.save(k,plain(S[k]))}await DESK.save('cfg',plain(S.cfg));
+  for(const k of [...KINDS,'cfg'])await DESK.cloud('push',{tipo:k,contenido:plain(k==='cfg'?S.cfg:S[k])});
+  setSync(true,'Sincronizado con tu cuenta');render()}catch(e){setSync(false,'No se pudo sincronizar');toast('No se pudo sincronizar: '+(e.message||e))}syncing=false}
+function syncPush(kind){if(!DESK||!logged())return;clearTimeout(SYNC_T[kind]);SYNC_T[kind]=setTimeout(async()=>{const r=await DESK.cloud('push',{tipo:kind,contenido:plain(kind==='cfg'?S.cfg:S[kind])});setSync(!r.error,r.error?'Sin conexión: se sincronizará luego':'Sincronizado con tu cuenta');if(r.error)SYNC_T[kind]=setTimeout(()=>syncPush(kind),30000)},1500)}
+function acctDlg(){const d=$('#dlg');
+ d.innerHTML=logged()?`<form class="dlg" id="accf"><h2 style="margin:0">Tu cuenta</h2><p>Has iniciado sesión como <b>${esc(ACC.name)}</b>. Tus equipos, partidas, Mi PC y ajustes se guardan en tu cuenta y aparecen en cualquier ordenador donde entres.</p><div class="row end"><button type="button" class="ghost" data-close>Cerrar</button><button type="button" data-act="acc-sync">Sincronizar ahora</button><button type="button" class="pri" data-act="acc-out">Cerrar sesión</button></div></form>`
+ :`<form class="dlg" id="accf" style="max-width:420px"><h2 style="margin:0">Inicia sesión en Burned</h2><p class="small muted" style="margin:0">Con una cuenta, todos tus datos se guardan en la nube y los tienes en cualquier ordenador.</p>
+ <button type="button" class="gbtn" data-act="acc-google"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continuar con Google</button>
+ <div class="orsep"><span>o con usuario</span></div>
+ <label>Usuario<input name="u" autocomplete="username" placeholder="tu_nick" required></label><label>Contraseña<input name="p" type="password" autocomplete="current-password" minlength="6" required></label>
+ <p class="warn small" id="accerr" style="margin:0"></p>
+ <div class="row end"><button type="button" class="ghost" data-close>Cancelar</button><button type="button" data-act="acc-signup">Crear cuenta</button><button class="pri" data-act="acc-login">Entrar</button></div></form>`;
+ d.showModal();const f=$('#accf');if(f)f.onsubmit=e=>{e.preventDefault();accDo('login')}}
+async function accDo(op){const f=$('#accf');const err=$('#accerr');const btns=f?[...f.querySelectorAll('button')]:[];
+ const args=op==='google'?{}:{usuario:f.u.value.trim(),clave:f.p.value};if(op!=='google'&&(!args.usuario||!args.clave)){err.textContent='Pon tu usuario y contraseña';return}
+ btns.forEach(b=>b.disabled=true);if(err)err.textContent=op==='google'?'Termina el inicio de sesión en el navegador que se ha abierto…':'';
+ try{let codes=[];const wasAnon=ACC&&ACC.anon;const switching=op!=='signup'||!wasAnon;
+  if(switching&&wasAnon){try{const g=await DESK.cloud('groups');codes=((g&&g.data)||[]).map(x=>x.codigo);if(codes.length)await DESK.cloud('purge')}catch{}}
+  const r=await DESK.cloud(op,args);if(r.error)throw new Error(r.error);ACC=r.data;
+  for(const c of codes){try{await DESK.cloud('join',{codigo:c,yo:gMyName()||ACC.name})}catch{}}
+  $('#dlg').close();drawAcct();toast(op==='signup'?'Cuenta creada':'Sesión iniciada como '+ACC.name);await syncAll();
+  for(const id of Object.keys(S.cfg.gshared||{}))gAutoPush(id);G.groups=null;G.at=0;render()}
+ catch(e){if(err)err.textContent=e.message||String(e);btns.forEach(b=>b.disabled=false)}}
+async function accOut(){await DESK.cloud('logout');ACC=null;$('#dlg').close();drawAcct();setSync(true,'Guardado en este ordenador');G.groups=null;G.at=0;toast('Sesión cerrada. Tus datos siguen en este ordenador.');render()}
 /* GRUPO EN LA NUBE (escritorio) */
 function gTeamPayload(t,note){return {name:t.name,text:t.text,note:note||'',matches:S.matches.filter(m=>m.team===t.id).map(slimMatch),matchups:(t.matchups||[]).map(m=>({name:m.name,text:m.text,paste:m.paste,notes:m.notes,plans:m.plans}))}}
 const gPushT={};function gAutoPush(id){if(!DESK||!id)return;const sh=(S.cfg.gshared||{})[id];if(!sh)return;clearTimeout(gPushT[id]);gPushT[id]=setTimeout(async()=>{const t=teamById(id);if(!t)return;try{await DESK.cloud('put',{grupo:sh.g,tipo:'team',id,datos:gTeamPayload(t,sh.note)})}catch{}},1500)}
@@ -936,6 +973,12 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  if(d.gcalc){const x=gItem(d.gcalc);if(x){const ss=parseTeam(x.datos.text||'');if(ss.length){ensureCalc();CT.d={src:'imp',imp:ss,text:x.datos.text,edit:false};C.d=fromSet(ss[0]);location.hash='calc'}}return}
  if(d.gopen){const x=gItem(d.gopen);if(x){const ss=parseTeam(x.datos.text||'');simpleDlg(`<h2 style="margin:0">${esc(x.datos.name||'Equipo')}</h2><div class="slots" style="grid-template-columns:repeat(3,minmax(0,1fr))">${slotsHTML(ss,null).replace(/<div class="slot empty">.*?<\/div>/g,'')}</div><textarea readonly rows="10">${esc(x.datos.text||'')}</textarea>`,()=>{save('teams',{name:(x.datos.name||'Equipo')+' de '+gName(x.user_id),text:x.datos.text||''});toast('Guardado en tus equipos')},'Guardar en mis equipos')}return}
  if(d.gunshare){const gs=Object.assign({},S.cfg.gshared);delete gs[d.gunshare];saveCfg({gshared:gs});gcall('del',{grupo:G.cur.id,tipo:'team',id:d.gunshare}).then(gLoad).catch(e=>toast('No se pudo: '+e.message));return}
+ if(d.act==='acct'){acctDlg();return}
+ if(d.act==='acc-google'){accDo('google');return}
+ if(d.act==='acc-signup'){accDo('signup');return}
+ if(d.act==='acc-login'){accDo('login');return}
+ if(d.act==='acc-out'){accOut();return}
+ if(d.act==='acc-sync'){$('#dlg').close();syncAll();return}
  if(d.ttab){editTeam.tab=d.ttab;render();return}
  if(d.mu){editTeam.mu=d.mu;render();return}
  if(['mu-new','mu-load','mu-edit','mu-addplan','mu-del','mu-calc'].includes(d.act)){muAct(d.act,b);return}
@@ -996,7 +1039,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset.gsel!=null)
 
 /* ---------- boot ---------- */
 (async()=>{try{const r=await fetch('data.json');D=await r.json()}catch{ $('#app').innerHTML='<p class="warn">No se pudo cargar la Pokédex.</p>';return}
- if(DESK){try{const all=await DESK.load();for(const k of KINDS)S[k]=all[k]||[];S.cfg=all.cfg||{}}catch{}setSync(true,'Guardado en este ordenador');deskInit()}
+ if(DESK){try{const all=await DESK.load();for(const k of KINDS)S[k]=all[k]||[];S.cfg=all.cfg||{}}catch{}setSync(true,'Guardado en este ordenador');deskInit();accInit()}
  render();if(!DESK)connect();setTimeout(()=>loadPDF().catch(()=>{}),1500)})();
 }
 </script>

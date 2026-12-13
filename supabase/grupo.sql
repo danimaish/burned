@@ -90,3 +90,18 @@ revoke execute on function public.crear_grupo(text, text) from anon, public;
 revoke execute on function public.unirse(text, text) from anon, public;
 revoke execute on function public.es_miembro(uuid) from anon, public;
 grant execute on function public.es_miembro(uuid) to authenticated;
+
+-- Cuentas: copia de todos los datos de cada usuario
+create table if not exists public.datos_usuario (
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  tipo text not null check (tipo in ('matches','teams','pc','sessions','cfg')),
+  contenido jsonb not null,
+  actualizado timestamptz not null default now(),
+  primary key (user_id, tipo)
+);
+alter table public.datos_usuario enable row level security;
+drop policy if exists "mis datos" on public.datos_usuario;
+create policy "mis datos" on public.datos_usuario for all
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+grant select, insert, update, delete on public.datos_usuario to authenticated;
+revoke all on public.datos_usuario from anon;
