@@ -358,11 +358,11 @@ function agg(list,keyFn){const m=new Map();for(const x of list){for(const k of [
 function opts(arr,sel,empty){return (empty!=null?`<option value="">${esc(empty)}</option>`:'')+arr.map(([v,l])=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(l)}</option>`).join('')}
 
 /* ---------- views ---------- */
-const VIEWS=[['panel','Panel'],['partidas','Partidas'],['equipos','Equipos'],['calc','Calculadora'],['multicalc','Multicalc'],['evs','Optimizador'],['pc','Mi PC'],['grupo','Grupo']];const HIDDEN_TABS=['multicalc'];
+const VIEWS=[['panel','Panel'],['partidas','Partidas recientes'],['equipos','Equipos'],['calc','Calculadora'],['multicalc','Multicalc'],['evs','Optimizador'],['pc','Mi PC'],['grupo','Grupo']];const HIDDEN_TABS=['multicalc'];
 if(DESK){VIEWS.unshift(['jugar','Jugar'])}
 let view='panel';const F={session:'',team:'',sheet:'',opp:'',lead:''};
 function render(){if(!D)return;const h=location.hash.slice(1);view=VIEWS.some(v=>v[0]===h)?h:(DESK?'jugar':'panel');
- $('#tabs').innerHTML=VIEWS.filter(([k])=>!HIDDEN_TABS.includes(k)).map(([k,l])=>k==='calc'?`<div class="tabdd"><a href="#calc" class="${view==='calc'||view==='multicalc'?'on':''}" aria-haspopup="true">${view==='multicalc'?'Multicalc':'Calculadora'} <span class="caret">▾</span></a><div class="ddmenu"><a href="#calc" class="${view==='calc'?'cur':''}">Calculadora 1v1</a><a href="#multicalc" class="${view==='multicalc'?'cur':''}">Multicalc 2v2</a></div></div>`:`<a href="#${k}" class="${k===view?'on':''}">${l}</a>`).join('');
+ $('#tabs').innerHTML=VIEWS.filter(([k])=>!HIDDEN_TABS.includes(k)&&(k!=='partidas'||view==='partidas'||S.matches.some(m=>m.date===today()))).map(([k,l])=>k==='calc'?`<div class="tabdd"><a href="#calc" class="${view==='calc'||view==='multicalc'?'on':''}" aria-haspopup="true">${view==='multicalc'?'Multicalc':'Calculadora'} <span class="caret">▾</span></a><div class="ddmenu"><a href="#calc" class="${view==='calc'?'cur':''}">Calculadora 1v1</a><a href="#multicalc" class="${view==='multicalc'?'cur':''}">Multicalc 2v2</a></div></div>`:`<a href="#${k}" class="${k===view?'on':''}">${l}</a>`).join('');
  const banner=demo?`<div class="card row" style="margin-bottom:14px;border-color:var(--acc)"><b class="sp">Estás viendo datos de ejemplo. No se guarda nada.</b><button class="sm pri" data-act="demo-off">Volver a mis datos</button></div>`:'';
  if(DESK){$('#play').classList.toggle('off',view!=='jugar');$('#app').style.display=view==='jugar'?'none':'';drawPlayTeam()}
  $('#app').innerHTML=banner+(R[view]?R[view]():'');if(R[view+'After'])R[view+'After']()}
@@ -418,7 +418,7 @@ function matchList(src){const ms=src.slice().sort((a,b)=>(b.date||'').localeComp
  <div class="flex2"><div><div class="tiny muted">Tus leads${m.back&&m.back.length?' · atrás':''}</div><div class="mons">${(m.leads||[]).map(monChip).join('')}${m.back&&m.back.length?'<span class="muted">·</span>'+m.back.map(monChip).join(''):''}</div></div>
  <div><div class="tiny muted">Rival ${esc(m.opp||'')}</div><div class="mons">${(m.oppTeam||[]).map(monChip).join('')}</div></div></div>${m.notes?`<div class="small" style="white-space:pre-wrap">${esc(m.notes)}</div>`:''}</div>`;
  return !ms.length?'':groups.map(g=>g.length>1||g[0].setId&&g[0].game?`<div class="setbox"><div class="sethead">Bo3 contra ${esc(g[0].opp||'rival')} <span class="badge ${g.filter(m=>m.result==='W').length>g.length/2?'W':'L'}">${g.filter(m=>m.result==='W').length}-${g.filter(m=>m.result!=='W').length}</span></div><div class="list">${g.sort((a,b)=>a.game-b.game).map(row).join('')}</div></div>`:`<div class="setbox list">${row(g[0])}</div>`).join('')}
-R.partidas=()=>`<div class="row" style="margin-bottom:16px"><h1 class="sp">Partidas</h1><button data-act="csv">Copiar CSV</button><button data-act="import">Importar replay</button><button class="pri" data-act="new-match">Nueva partida</button></div>${matchList(S.matches)||'<div class="card empty"><p>Aún no hay partidas.</p></div>'}`;
+R.partidas=()=>{const hoy=S.matches.filter(m=>m.date===today());const w=hoy.filter(m=>m.result==='W').length;return `<div class="row" style="margin-bottom:16px"><h1 class="sp">Partidas recientes</h1>${hoy.length?`<span class="disp" style="font-size:26px;color:var(--acc-ink)">${w}-${hoy.length-w}</span>`:''}<button data-act="import">Importar replay</button><button class="pri" data-act="new-match">Nueva partida</button></div><p class="note" style="margin:-8px 0 14px">Solo las partidas de hoy. Todas las demás están en cada equipo, pestaña Partidas.</p>${matchList(hoy)||'<div class="card empty"><p>Hoy todavía no has jugado.</p></div>'}`};
 
 function matchForm(m){m=m||{date:today(),result:'W',sheet:S.cfg.sheet||'OTS',team:(editTeam&&editTeam.id)||S.cfg.team||(S.teams[0]||{}).id||'',leads:[],back:[],oppTeam:[],oppLeads:[],session:S.cfg.activeSession||'',game:0};
  const t=teamById(m.team);const mine=teamSets(t).map(s=>s.species);const mineO=mine.map(x=>[x,x]);
@@ -819,24 +819,49 @@ function xlKit(wb,ws){const ids={};const k={
  title(text,sub,cols){ws.mergeCells(1,1,1,cols);const c=ws.getCell(1,1);c.value='Burned · '+text;c.font={bold:true,size:16,color:{argb:'FFFFFFFF'}};k.fill(c,XC.band);c.alignment={vertical:'middle',indent:1};ws.getRow(1).height=30;
   ws.mergeCells(2,1,2,cols);const d=ws.getCell(2,1);d.value=sub;d.font={size:10,color:{argb:'FFF0C9BD'}};k.fill(d,XC.band);d.alignment={indent:1};ws.getRow(2).height=18},
  head(row,vals){vals.forEach((v,i)=>{if(v==null)return;const c=ws.getCell(row,i+1);c.value=v;c.font={bold:true,size:10,color:{argb:'FFFFFFFF'}};k.fill(c,XC.acc);c.alignment={horizontal:'center',vertical:'middle',wrapText:true};k.border(c)});ws.getRow(row).height=22}};return k}
-async function xlsxMatchups(t){if(!t)return;const mus=(t.matchups||[]).filter(m=>(m.text||'').trim());if(!mus.length)return toast('No hay matchups con equipo rival');let X;try{X=await loadXLSX()}catch{return toast('No se pudo cargar el generador de Excel')}
- const wb=new X.Workbook();wb.creator='Burned';const ws=wb.addWorksheet('Matchups',{views:[{state:'frozen',ySplit:4}],pageSetup:{orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});const k=xlKit(wb,ws);const mine=teamSets(t);const shown=x=>(megaOf(x)||{}).name||x.species;
- // A rival | B-G rival team | H plan | I-J delante | K-L detrás | M notas
- ws.columns=[{width:22},...Array(6).fill({width:8}),{width:8},{width:8},{width:8},{width:8},{width:8},{width:60}];
- k.title('Matchups · '+t.name,'Exportado el '+today()+' · '+mus.length+' matchups',13);
- ws.getRow(3).height=46;ws.getCell(3,1).value='Tu equipo';ws.getCell(3,1).font={bold:true,color:{argb:XC.ink}};ws.getCell(3,1).alignment={vertical:'middle',indent:1};for(let i=0;i<mine.length;i++)await k.pic(shown(mine[i]),1+i,2,40);
- ws.getCell(3,8).value=mine.map(x=>x.species).join(' · ');ws.mergeCells(3,8,3,13);ws.getCell(3,8).font={size:9,color:{argb:XC.mute}};ws.getCell(3,8).alignment={vertical:'middle',wrapText:true};
- k.head(4,['Rival','Equipo rival',null,null,null,null,null,'Plan','Delante',null,'Detrás',null,'Notas del plan']);ws.mergeCells(4,2,4,7);ws.mergeCells(4,9,4,10);ws.mergeCells(4,11,4,12);
- let r=5;for(const m of mus){const plans=(m.plans||[]).length?m.plans:[{lead:[],back:[],notes:''}];const rs=parseTeam(m.text).slice(0,6);const r0=r;
-  for(let pi=0;pi<plans.length;pi++){const pl=plans[pi];const row=ws.getRow(r);const nl=String(pl.notes||'').split('\n').reduce((a,l)=>a+Math.max(1,Math.ceil(l.length/85)),0);row.height=Math.max(46,nl*13+8);
-   const pc=ws.getCell(r,8);pc.value='Plan '+'AB'[pi];pc.font={bold:true,color:{argb:XC.acc}};pc.alignment={horizontal:'center',vertical:'middle'};
-   for(let n=0;n<2;n++){const a=mine[(pl.lead||[])[n]];if(a){await k.pic(shown(a),8+n,r-1,40);ws.getCell(r,9+n).note=a.species}const b=mine[(pl.back||[])[n]];if(b){await k.pic(shown(b),10+n,r-1,40);ws.getCell(r,11+n).note=b.species}}
-   const nc=ws.getCell(r,13);nc.value=pl.notes||'';nc.alignment={wrapText:true,vertical:'top'};nc.font={size:10,color:{argb:XC.ink}};
-   for(let c=1;c<=13;c++){const cc=ws.getCell(r,c);k.border(cc);if(c<=7)k.fill(cc,XC.soft)}r++}
-  if(r-1>r0){ws.mergeCells(r0,1,r-1,1);for(let c=2;c<=7;c++)ws.mergeCells(r0,c,r-1,c)}
-  const nm=ws.getCell(r0,1);nm.value=(m.name||'Rival')+(m.paste?'\n'+m.paste:'');nm.font={bold:true,color:{argb:XC.ink}};nm.alignment={vertical:'middle',wrapText:true,indent:1};if(m.paste)ws.getCell(r0,1).value={richText:[{text:m.name||'Rival',font:{bold:true,color:{argb:XC.ink}}},{text:'\n'+m.paste,font:{size:8,color:{argb:XC.mute},underline:true}}]};
-  for(let i=0;i<rs.length;i++){await k.pic(shown(rs[i]),1+i,r0-1,40);ws.getCell(r0,2+i).note=rs[i].species+(rs[i].item?' @ '+rs[i].item:'')}
-  r++}
+function xf(f){/* Excel 365: prefijos de funciones nuevas y variables de LET */return f.replace(/\b(LET|TEXTSPLIT|VSTACK|DROP|TEXTBEFORE|TEXTAFTER|IMAGE|XLOOKUP|WEBSERVICE)\(/g,'_xlfn.$1(').replace(/\bFILTER\(/g,'_xlfn._xlws.FILTER(').replace(/\$\$(\w+)/g,'_xlpm.$1')}
+async function xlsxMatchups(t){if(!t)return;const mus=(t.matchups||[]);let X;try{X=await loadXLSX()}catch{return toast('No se pudo cargar el generador de Excel')}
+ const wb=new X.Workbook();wb.creator='Burned';wb.calcProperties.fullCalcOnLoad=true;const ws=wb.addWorksheet('Matchups',{views:[{state:'frozen',ySplit:3}],pageSetup:{orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});const k=xlKit(wb,ws);const mine=teamSets(t);
+ const wt=wb.addWorksheet('Mi equipo');const calc=wb.addWorksheet('Calc',{state:'hidden'});const spw=wb.addWorksheet('Sprites',{state:'hidden'});
+ // Sprites: nombre en minúsculas -> URL
+ const seen=new Set();let sr=1;for(const id in D.P){const n=D.P[id][0];const key=n.toLowerCase();if(seen.has(key))continue;seen.add(key);spw.getCell(sr,1).value=key;spw.getCell(sr,2).value=`${SPR}gen5/${spriteId(n)}.png`;sr++}
+ const IMG=ref=>({formula:xf(`IF(${ref}="","",IFERROR(IMAGE(XLOOKUP(LOWER(TRIM(${ref})),Sprites!$A:$A,Sprites!$B:$B)),""))`)});
+ // Mi equipo
+ wt.columns=[{width:24},{width:12}];['Pokémon','Sprite'].forEach((h,i)=>{const c=wt.getCell(1,i+1);c.value=h;c.font={bold:true,color:{argb:'FFFFFFFF'}};k.fill(c,XC.acc)});
+ for(let i=0;i<6;i++){const r=i+2;wt.getRow(r).height=48;const c=wt.getCell(r,1);c.value=mine[i]?mine[i].species:'';c.alignment={vertical:'middle'};k.fill(c,'FFFFF4D6');wt.getCell(r,2).value=IMG('A'+r)}
+ wt.getCell(9,1).value='Puedes cambiar los nombres: los desplegables de Matchups usan esta lista.';wt.getCell(9,1).font={italic:true,size:9,color:{argb:XC.mute}};
+ const LIST="'Mi equipo'!$A$2:$A$7";
+ ws.columns=[{width:10},...Array(6).fill({width:11}),{width:2},{width:70}];
+ k.title('Matchups · '+t.name,'Pega un enlace de pokepast.es y salen los sprites. Elige delante (naranja) y detrás (gris) en los desplegables. Necesita Excel 365.',9);
+ const lg=ws.getCell(3,1);ws.mergeCells(3,1,3,9);lg.value='Celdas amarillas: para rellenar. Naranja: delante. Gris: detrás.';lg.font={size:9,italic:true,color:{argb:XC.mute}};
+ const inp=c=>{k.fill(c,'FFFFF4D6');k.border(c)};
+ const blocks=[...mus,...Array(10).fill(null)];let r=5;
+ blocks.forEach((m,bi)=>{const cr=bi+1;const rs=m?parseTeam(m.text||'').slice(0,6):[];
+  // fila 1: nombre y enlace
+  ws.getRow(r).height=22;const lab=(row,txt)=>{const c=ws.getCell(row,1);c.value=txt;c.font={bold:true,size:9,color:{argb:XC.mute}};c.alignment={vertical:'middle'}};
+  lab(r,'Rival');ws.mergeCells(r,2,r,3);const nc=ws.getCell(r,2);nc.value=m?(m.name||'Rival'):'';nc.font={bold:true,size:12};inp(nc);
+  const pl=ws.getCell(r,4);pl.value='pokepast.es';pl.font={bold:true,size:9,color:{argb:XC.mute}};pl.alignment={horizontal:'right',vertical:'middle'};
+  ws.mergeCells(r,5,r,9);const uc=ws.getCell(r,5);uc.value=m&&m.paste?m.paste:'';inp(uc);const U=`$E$${r}`;
+  // Calc: descarga y saca las 6 especies
+  calc.getCell(cr,1).value={formula:xf(`IFERROR(LET($$u,TRIM(Matchups!${U}),IF($$u="","",WEBSERVICE(IF(RIGHT($$u,4)="/raw",$$u,IF(RIGHT($$u,1)="/",$$u&"raw",$$u&"/raw"))))),"")`)};
+  for(let i=0;i<6;i++){const ref=calc.getCell(cr,2+i).address;calc.getCell(cr,2+i).value={formula:xf(`IFERROR(LET($$t,SUBSTITUTE($A${cr},CHAR(13),""),$$L,TEXTSPLIT($$t,,CHAR(10)),$$P,VSTACK("",DROP($$L,-1)),$$H,FILTER($$L,(LEN(TRIM($$P))=0)*(LEN(TRIM($$L))>0)),$$h,INDEX($$H,${i+1}),$$a,TRIM(IFERROR(TEXTBEFORE($$h," @"),$$h)),$$b,TRIM(SUBSTITUTE(SUBSTITUTE($$a,"(M)",""),"(F)","")),IF(RIGHT($$b,1)=")",TEXTBEFORE(TEXTAFTER($$b,"(",-1),")"),$$b)),"")`),shareType:'array',ref}}
+  // fila 2: sprites rivales; fila 3: nombres (fórmula, se pueden sobrescribir)
+  r++;ws.getRow(r).height=52;lab(r,'Equipo');const rn=r+1;ws.getRow(rn).height=16;
+  for(let i=0;i<6;i++){const col=2+i;const nm=ws.getCell(rn,col);const fb=rs[i]?rs[i].species.replace(/"/g,''):'';nm.value={formula:`IF(${U}="","${fb}",Calc!${calc.getCell(cr,2+i).address})`,result:fb};nm.font={size:8,color:{argb:XC.mute}};nm.alignment={horizontal:'center'};
+   const sc=ws.getCell(r,col);sc.value=IMG(nm.address);k.fill(sc,XC.soft);k.border(sc)}
+  r=rn+1;
+  // planes A y B
+  const plans=m&&m.plans&&m.plans.length?m.plans:[];
+  for(let pi=0;pi<2;pi++){const p0=plans[pi]||{lead:[],back:[],notes:''};const rd=r,ri=r+1;ws.getRow(rd).height=18;ws.getRow(ri).height=52;
+   const lc=ws.getCell(rd,1);lc.value='Plan '+'AB'[pi];lc.font={bold:true,color:{argb:XC.acc}};lc.alignment={vertical:'middle'};
+   const picks=[...[0,1].map(n=>mine[(p0.lead||[])[n]]),...[0,1].map(n=>mine[(p0.back||[])[n]])];
+   for(let n=0;n<4;n++){const c=ws.getCell(rd,2+n);c.value=picks[n]?picks[n].species:'';c.dataValidation={type:'list',allowBlank:true,formulae:[LIST]};c.font={size:9,bold:true};c.alignment={horizontal:'center'};k.fill(c,n<2?'FFFFD9C7':'FFE5E1DF');k.border(c);
+    const sc=ws.getCell(ri,2+n);sc.value=IMG(c.address);k.border(sc)}
+   ws.mergeCells(rd,9,ri,9);const no=ws.getCell(rd,9);no.value=p0.notes||'';no.alignment={wrapText:true,vertical:'top'};no.font={size:10};inp(no);
+   const nl=String(p0.notes||'').split('\n').reduce((a,l)=>a+Math.max(1,Math.ceil(l.length/95)),0);if(nl*13>70)ws.getRow(ri).height=nl*13-18;
+   r+=2}
+  r++});
+ const hd=ws.getCell(4,9);hd.value='Notas del plan';hd.font={bold:true,size:9,color:{argb:XC.mute}};
  await saveXLSX(wb,`matchups-${toId(t.name)||'equipo'}.xlsx`)}
 function rpStats(ms){const w=ms.filter(m=>m.result==='W').length;const lead=agg(ms,m=>m.leads&&m.leads.length===2?m.leads.slice().sort().join(' + '):null).sort((a,b)=>b.n-a.n);const brought=agg(ms,m=>[...(m.leads||[]),...(m.back||[])]).sort((a,b)=>b.n-a.n);
  const opp=agg(ms,m=>m.oppTeam||[]).sort((a,b)=>b.n-a.n);const oppLead=agg(ms,m=>m.oppLeads&&m.oppLeads.length===2?m.oppLeads.slice().sort().join(' + '):null).sort((a,b)=>b.n-a.n);
