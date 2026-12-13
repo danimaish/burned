@@ -173,6 +173,7 @@ button.pc-op:hover{background:#ffffff80;border-color:#262b45}.pc-op.actual{borde
 @container (max-width:520px){.calcbody{grid-template-columns:1fr}}.mcp{container-type:inline-size}
 .fg3{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px}.fg3 label{font-size:12.5px}.fg3 input,.fg3 select{min-height:34px}
 .megachk{display:flex!important;flex-direction:row;align-items:center;gap:6px;align-self:end;min-height:34px;color:var(--ink);font-weight:700}.megachk input{width:20px;min-height:20px}
+.btnlike{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:700;cursor:pointer;color:var(--ink)}.btnlike:hover{border-color:var(--acc)}
 .quick{display:flex;flex-wrap:wrap;gap:4px}.qbtn.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.srcbar{display:grid;gap:6px}.srcbar select,.srcbar input{min-height:36px}.qbtn{min-height:0;padding:0;width:40px;height:40px;display:grid;place-items:center;background:var(--panel2,#0000000a);border:1px solid var(--line);border-radius:10px}.qbtn .mini-spr{margin:0;width:40px;height:40px}
 .mcp .moves input{min-height:34px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -461,11 +462,21 @@ function arenaHTML(sets,active,mini){if(!sets.length)return `<div class="arena${
 function slotsHTML(sets,active){return `<div class="slots">${[0,1,2,3,4,5].map(i=>{const x=sets[i];if(!x)return `<div class="slot empty"><b>+</b><span>Hueco ${i+1}</span></div>`;const M=megaOf(x);const S0=M||sp(x.species);return `<button class="slot${i===active?' on':''}" data-slot="${i}">${sprite(M?M.name:x.species,'png','slot-img')}<span class="slot-info"><b>${esc(x.nick||x.species)}</b><span class="dots">${(S0?S0.types:[]).map(t=>`<i style="background:${TC[t]}" title="${TES[t]}"></i>`).join('')}</span><span class="slot-item">${esc(x.item||'Sin objeto')}</span></span>${M?'<em class="mega-tag">M</em>':''}</button>`}).join('')}</div>`}
 function refreshTeam(){if(!editTeam||!$('#tarena'))return;const sets=parseTeam(editTeam.text);let a=editTeam.active;if(a==null||a>=sets.length)a=sets.length?0:null;editTeam.active=a;
  $('#tarena').innerHTML=arenaHTML(sets,a);$('#tslots').innerHTML=slotsHTML(sets,a);$('#tdetail').innerHTML=a!=null?setCard(sets[a],a):'<div class="card empty"><p>Pega tu equipo o un enlace de Pokepaste para empezar.</p></div>';$('#tanal').innerHTML=typeTable(sets)}
+async function shareTeam(id){const t=teamById(id);if(!t){toast('Guarda el equipo primero');return}
+ const strip=o=>{const x=plain(o);delete x._local;return x};
+ const pack={burned:'prep',v:1,exported:Date.now(),from:(SD&&SD.user)||'',team:{name:t.name,text:t.text},matches:S.matches.filter(m=>m.team===id).map(strip)};
+ const bytes=new TextEncoder().encode(JSON.stringify(pack,null,1));const name=(t.name||'equipo').replace(/[^\w\- áéíóúñÁÉÍÓÚÑ]/g,'')+'.burned';
+ if(DESK){if(await DESK.saveFile(name,bytes))toast('Preparación guardada. Mándale el archivo a tu compañero.')}else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes]));a.download=name;a.click()}}
+async function importPrep(file){try{const p=JSON.parse(await file.text());if(!p||p.burned!=='prep'||!p.team||!p.team.text)throw new Error('Ese archivo no es una preparación de Burned');
+ let name=String(p.team.name||'Equipo').slice(0,80);if(S.teams.some(t=>t.name===name))name+=p.from?' (de '+p.from+')':' (compartido)';
+ const t={name,text:String(p.team.text),shared:p.from||true};await save('teams',t);
+ const ms=Array.isArray(p.matches)?p.matches:[];for(const m of ms){const c=Object.assign({},m);delete c.id;c.team=t.id;c.shared=p.from||true;c.room=c.room?'imp-'+c.room:c.room;await save('matches',c)}
+ toast(`Importado ${name}${ms.length?` con ${ms.length} partida${ms.length>1?'s':''}`:''}`);render()}catch(e){toast('No se pudo importar: '+(e&&e.message||e))}}
 R.equipos=()=>{if(editTeam)return teamEditor();
- return `<div class="row" style="margin-bottom:16px"><h1 class="sp">Equipos</h1><button class="pri" data-act="new-team">Nuevo equipo</button></div>
+ return `<div class="row" style="margin-bottom:16px"><h1 class="sp">Equipos</h1><label class="btnlike" title="Abrir un archivo .burned que te haya pasado un compañero">Importar preparación<input type="file" accept=".burned,.json" data-impprep hidden></label><button class="pri" data-act="new-team">Nuevo equipo</button></div>
  ${!S.teams.length?`<div class="card empty"><p>Pega tu equipo en formato Showdown (Exportar desde el Teambuilder). También puedes poner el enlace de pokepast.es.</p><button class="pri" data-act="new-team">Pegar mi equipo</button></div>`:
  `<div class="grid">${S.teams.map(t=>{const ss=teamSets(t);const rec=S.matches.filter(m=>m.team===t.id);const w=rec.filter(m=>m.result==='W').length;return `<div class="card tcard"><div class="row"><h3 class="sp" style="margin:0">${esc(t.name)}</h3>${rec.length?`<span class="small"><b>${pct(w,rec.length)}%</b> <span class="muted">${w}-${rec.length-w}</span></span>`:''}</div>
- <button class="tcard-arena" data-et="${esc(t.id)}" aria-label="Abrir ${esc(t.name)}">${arenaHTML(ss,null,true)}</button><div class="row"><button class="sm" data-et="${esc(t.id)}">Abrir</button><button class="sm ghost" data-ct="${esc(t.id)}">Copiar</button><button class="sm ghost" data-calc="${esc(t.id)}">Calcular</button><span class="sp"></span><button class="sm ghost" data-dt="${esc(t.id)}">Borrar</button></div></div>`}).join('')}</div>`}`};
+ <button class="tcard-arena" data-et="${esc(t.id)}" aria-label="Abrir ${esc(t.name)}">${arenaHTML(ss,null,true)}</button><div class="row"><button class="sm" data-et="${esc(t.id)}">Abrir</button><button class="sm ghost" data-ct="${esc(t.id)}">Copiar</button><button class="sm ghost" data-calc="${esc(t.id)}">Calcular</button><button class="sm ghost" data-share="${esc(t.id)}">Compartir</button><span class="sp"></span><button class="sm ghost" data-dt="${esc(t.id)}">Borrar</button></div></div>`}).join('')}</div>`}`};
 function setCard(s,i){const S0=sp(s.species);if(!S0)return `<div class="setcard"><b>${esc(s.species)}</b><span class="warn">No está en la Pokédex de Champions</span></div>`;
  const M=megaOf(s);const base=M||S0;const st=statCalc(base.bs,s.evs,s.nature);const tot=STATS.reduce((a,k)=>a+(+s.evs[k]||0),0);const over=STATS.some(k=>s.evs[k]>32);
  return `<div class="setcard"><div class="row"><span class="disp" style="font-size:19px">${esc(s.nick||S0.name)}</span>${M?'<span class="chip">Mega</span>':''}<span class="sp"></span>${base.types.map(tyChip).join(' ')}</div>
@@ -481,7 +492,7 @@ function typeTable(sets){const mons=sets.map(s=>megaOf(s)||sp(s.species)).filter
  return `<div class="card"><h3>Debilidades y resistencias</h3><div class="scroll"><table><thead><tr><th>Ataque</th>${mons.map(m=>`<th class="c">${esc(m.name.replace(/-Mega.*/,' M'))}</th>`).join('')}<th class="c">Débiles</th><th class="c">Resisten</th></tr></thead><tbody>${rows}</tbody></table></div></div>
  <div class="card"><h3>Cobertura ofensiva</h3><p class="small">Tus ataques golpean de forma supereficaz a <b>${hits.length} de 18</b> tipos.</p><div class="row">${hits.map(tyChip).join(' ')}</div>${miss.length?`<p class="small" style="margin-bottom:4px">Sin golpe supereficaz contra:</p><div class="row">${miss.map(tyChip).join(' ')}</div>`:''}</div>`}
 function teamEditor(){const t=editTeam;
- return `<div class="tb-bar"><button class="ghost sm" data-act="close-team">← Equipos</button><input id="tname" class="tb-name" value="${esc(t.name||'')}" placeholder="Nombre del equipo"><span class="sp"></span><button class="sm" data-act="copy-team">Exportar</button><button class="sm" data-act="pdf-team">PDF</button><button class="sm ghost" data-act="team-pc">Todo a Mi PC</button><button class="sm pri" data-act="save-team">Guardar</button></div>
+ return `<div class="tb-bar"><button class="ghost sm" data-act="close-team">← Equipos</button><input id="tname" class="tb-name" value="${esc(t.name||'')}" placeholder="Nombre del equipo"><span class="sp"></span><button class="sm" data-act="copy-team">Exportar</button><button class="sm" data-act="pdf-team">PDF</button><button class="sm ghost" data-act="team-pc">Todo a Mi PC</button>${t.id?'<button class="sm" data-act="share-team">Compartir</button>':''}<button class="sm pri" data-act="save-team">Guardar</button></div>
  <div id="tarena"></div><div id="tslots"></div>
  <div class="flex2" style="margin-bottom:16px"><div id="tdetail"></div>
  <div class="card" style="display:grid;gap:10px;align-content:start"><div style="display:grid;gap:6px"><label>Enlace de Pokepaste<input id="tpp" placeholder="https://pokepast.es/…" autocomplete="off" inputmode="url"></label><div class="row" id="tppbox"></div></div>
@@ -843,8 +854,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  else if(a==='csv')copy(csv());else if(a==='prep')copy(prepSheet());
  else if(a==='new-team'){editTeam={name:'',text:''};location.hash='equipos';render()}
  else if(a==='close-team'){editTeam=null;render()}
- else if(a==='save-team'){if(!editTeam.name.trim())editTeam.name='Equipo '+(S.teams.length+1);const t={id:editTeam.id,name:editTeam.name.trim(),text:editTeam.text,ts:editTeam.ts};await save('teams',t);editTeam=Object.assign({},t);if(!S.cfg.team)saveCfg({team:t.id});toast('Equipo guardado')}
+ else if(a==='save-team'){if(!editTeam.name.trim())editTeam.name='Equipo '+(S.teams.length+1);const t={id:editTeam.id,name:editTeam.name.trim(),text:editTeam.text,ts:editTeam.ts};await save('teams',t);editTeam=Object.assign({},t);if(!S.cfg.team)saveCfg({team:t.id});toast('Equipo guardado');render()}
  else if(a==='copy-team')copy(exportTeam(parseTeam(editTeam.text)));
+ else if(a==='share-team')shareTeam(editTeam.id);
  else if(a==='team-pc'){for(const s of parseTeam(editTeam.text))await save('pc',s);toast('Sets guardados en Mi PC')}
  else if(a==='pc-add')simpleDlg(`<h2 style="margin:0">Guardar sets en Mi PC</h2><label>Sets en formato Showdown<textarea name="t"></textarea></label>`,async v=>{const ss=parseTeam(v.t);for(const s of ss)await save('pc',s);toast(ss.length+' sets guardados')});
  else if(a==='new-ses')simpleDlg(`<h2 style="margin:0">Nueva sesión</h2><div class="fg"><label>Nombre<input name="name" required placeholder="Regional de Madrid"></label><label>Objetivo<input name="goal" placeholder="Top cut, 1500 Elo…"></label><label>Desde<input type="date" name="start" value="${today()}"></label><label>Equipo<select name="team">${opts(S.teams.map(t=>[t.id,t.name]),'','Cualquiera')}</select></label></div>`,async v=>{const s={name:v.name.trim()||'Sesión',goal:v.goal,start:v.start,team:v.team};await save('sessions',s);if(!demo)saveCfg({activeSession:s.id});render()});
@@ -860,6 +872,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  else if(d.delm){if(b.dataset.sure){del('matches',d.delm)}else{b.dataset.sure=1;b.textContent='¿Seguro?'}}
  else if(d.et){editTeam=Object.assign({},teamById(d.et));render()}
  else if(d.ct)copy(exportTeam(teamSets(teamById(d.ct))));
+ else if(d.share)shareTeam(d.share);
  else if(d.calc){saveCfg({team:d.calc});const ss=teamSets(teamById(d.calc));if(ss[0])C.a=fromSet(ss[0]);location.hash='calc'}
  else if(d.dt){if(b.dataset.sure)del('teams',d.dt);else{b.dataset.sure=1;b.textContent='¿Seguro?'}}
  else if(d.topc!=null){const s=parseTeam(editTeam.text)[+d.topc];if(s){await save('pc',s);toast('Guardado en Mi PC')}}
@@ -874,7 +887,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  else if(d.gcopy)copy((squad.find(x=>x.id===d.gcopy)||{}).team||'');
  else if(d.gsave){const x=squad.find(y=>y.id===d.gsave);if(x){await save('teams',{name:(x.teamName||'Equipo')+' de '+(names[x.id]||'un amigo'),text:x.team});toast('Guardado en tus equipos')}}
 });
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset.f!=null){F[t.dataset.f]=t.value;render()}else if(t.dataset.ff){C.field[t.dataset.ff]=t.checked;render()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.impprep!=null){if(t.files[0])importPrep(t.files[0]);t.value='';return}if(t.dataset.f!=null){F[t.dataset.f]=t.value;render()}else if(t.dataset.ff){C.field[t.dataset.ff]=t.checked;render()}});
 
 /* ---------- boot ---------- */
 (async()=>{try{const r=await fetch('data.json');D=await r.json()}catch{ $('#app').innerHTML='<p class="warn">No se pudo cargar la Pokédex.</p>';return}
