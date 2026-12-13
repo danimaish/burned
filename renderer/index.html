@@ -158,6 +158,23 @@ body:has(#play:not(.off)){overflow:hidden}
 button.pc-op:hover{background:#ffffff80;border-color:#262b45}.pc-op.actual{border-color:#f8d048;background:#f8d04859}
 .pc-icono{width:56px;height:56px;object-fit:contain;image-rendering:pixelated}.pc-op .spr-dot{width:36px;height:36px}
 @media(max-width:900px){.slots{grid-template-columns:repeat(3,minmax(0,1fr))}.pcbox{grid-template-columns:minmax(0,1fr)}.pc-fondo{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.mini-spr{width:32px;height:32px;margin:-6px -2px -6px -6px;object-fit:contain;flex:none}.mon .spr-dot{width:18px;height:18px;margin:0}
+.mcgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}.mcside h3{margin:0 0 8px}
+.mcpair{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));align-items:start}
+.mcp{display:grid;gap:10px;align-content:start}.mcp.me{border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+.mcp-head{display:flex;align-items:center;gap:10px}.mcp-spr{width:64px;height:64px;object-fit:contain;flex:none;image-rendering:pixelated;background:radial-gradient(closest-side,#0000000d,transparent);border-radius:50%}.mcp-head .spr-dot{width:44px;height:44px;flex:none}
+.mcp-id{display:grid;gap:4px;flex:1;min-width:0}.mcp-id select,.mcp-id input{min-height:36px;font-weight:700}.mcp-tg{align-self:flex-start;width:34px;min-height:34px;padding:0;font-size:15px}.mcp-id select,.mcp-id input{width:100%}
+.chip .mon{font-size:inherit}.chip:has(.mon){display:inline-flex;align-items:center;gap:4px}
+.mcst{width:100%;border-collapse:collapse;font-size:13.5px}.mcst th,.mcst td{padding:2px 4px;text-align:center}.mcst thead th{font-size:11.5px;color:var(--mute);font-weight:700}.mcst tbody th{text-align:left;font-weight:700}
+.mcst input,.mcst select{min-height:30px;padding:2px 4px;text-align:center;width:100%;max-width:64px}
+.mcst tr.up th{color:#d9480f}.mcst tr.down th{color:#3b6fd4}.mcst tr.up th::after{content:" +"}.mcst tr.down th::after{content:" −"}
+.mcst .fin{font-weight:800;font-variant-numeric:tabular-nums}.mcst .bup{color:#d9480f}.mcst .bdn{color:#3b6fd4}
+.calcbody{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+@container (max-width:520px){.calcbody{grid-template-columns:1fr}}.mcp{container-type:inline-size}
+.fg3{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px}.fg3 label{font-size:12.5px}.fg3 input,.fg3 select{min-height:34px}
+.megachk{display:flex!important;flex-direction:row;align-items:center;gap:6px;align-self:end;min-height:34px;color:var(--ink);font-weight:700}.megachk input{width:20px;min-height:20px}
+.quick{display:flex;flex-wrap:wrap;gap:4px}.qbtn{min-height:0;padding:0;width:40px;height:40px;display:grid;place-items:center;background:var(--panel2,#0000000a);border:1px solid var(--line);border-radius:10px}.qbtn .mini-spr{margin:0;width:40px;height:40px}
+.mcp .moves input{min-height:34px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -200,7 +217,7 @@ const NAT={Hardy:[],Docile:[],Serious:[],Bashful:[],Quirky:[],Lonely:['atk','def
 function sp(name){if(!D||!name)return null;const p=D.P[toId(name)];return p?{id:toId(name),name:p[0],types:p[1],bs:p[2],abil:p[3],base:p[4],w:p[5]}:null}
 function mv(name){const k=toId(name);const m=D&&D.M[k];return m?{id:k,name:m[0],type:m[1],cat:m[2],bp:m[3],spread:m[4],hits:m[5],prio:m[6],contact:m[7]}:null}
 function item(name){const i=D&&D.I[toId(name)];return i?{name:i[0],mega:i[1]}:null}
-function monChip(name){const s=sp(name);const t=s?s.types:['Normal'];return `<span class="mon"><i style="--a:${TC[t[0]]};--b:${TC[t[1]||t[0]]}"></i>${esc(s?s.name:name)}</span>`}
+function monChip(name){const s=sp(name);return `<span class="mon">${sprite(s?s.name:name,'png','mini-spr')}${esc(s?s.name:name)}</span>`}
 const tyChip=t=>`<span class="ty" style="background:${TC[t]}">${TES[t]||esc(t)}</span>`;
 function statCalc(bs,evs,nature){const n=NAT[nature]||[];return STATS.map((s,i)=>{const e=+(evs&&evs[s])||0;if(s==='hp')return bs[0]+e+75;let v=bs[i]+e+20;if(n[0]===s)v=Math.floor(v*110/100);else if(n[1]===s)v=Math.floor(v*90/100);return v})}
 function megaOf(set){const s=sp(set.species),it=item(set.item);if(!s||!it||!it.mega)return null;const m=sp(it.mega);if(!m)return null;return toId(m.base)===toId(s.base||s.name)||toId(m.base)===s.id?m:null}
@@ -527,20 +544,18 @@ function resRow(A,B,m,F){const r=damage(A,B,m,F);if(!r)return '';const hp=B.stat
  return `<div class="res"><div class="row"><span class="mv" style="--c:${TC[r.type]}">${esc(m.name)}</span>${r.hits>1?`<span class="chip">${r.hits} golpes</span>`:''}<span class="sp"></span><b>${lo}% – ${hi}%</b></div>
  <div class="dmgbar"><b style="left:0;width:${Math.min(100,100*r.min/cur)}%"></b><i style="left:${Math.min(100,100*r.min/cur)}%;width:${Math.max(0,Math.min(100,100*r.max/cur)-Math.min(100,100*r.min/cur))}%"></i></div>
  <div class="row small"><span class="ko">${r.e?koText(r,cur):'Inmune'}</span><span class="sp"></span><span class="muted">${r.min}-${r.max} de ${cur} PS${r.e>1?' · supereficaz':r.e<1&&r.e?' · poco eficaz':''}</span></div></div>`}
+function statTable(c,X){const n=NAT[c.nature]||[];const tot=STATS.reduce((a,x)=>a+(+c.evs[x]||0),0);
+ return `<table class="mcst"><thead><tr><th></th><th>Base</th><th>Puntos</th><th>Mod.</th><th>Total</th></tr></thead><tbody>${STATS.map((x,si)=>{const cls=n[0]===x?'up':n[1]===x?'down':'';const bo=si?c.boosts[x]||0:0;const fin=si===0?X.stats[0]:stage(X.stats[si],bo);return `<tr class="${cls}"><th>${SN[x]}</th><td class="muted">${X.s.bs[si]}</td><td><input data-ev="${x}" inputmode="numeric" value="${c.evs[x]||0}" aria-label="Puntos de ${SN[x]}"></td><td>${si?`<select data-bo="${x}" aria-label="Modificador de ${SN[x]}">${[6,5,4,3,2,1,0,-1,-2,-3,-4,-5,-6].map(v=>`<option value="${v}"${bo===v?' selected':''}>${v>0?'+'+v:v}</option>`).join('')}</select>`:''}</td><td class="fin${bo>0?' bup':bo<0?' bdn':''}">${Math.floor(fin)}</td></tr>`}).join('')}</tbody></table><div class="tiny ${tot>66?'warn':'muted'} sttot" style="text-align:right">${tot}/66 puntos</div>`}
+function liveStats(box,c){const X=combatant(c);box.querySelectorAll('.mcst tbody tr').forEach((tr,si)=>{const bo=si?c.boosts[STATS[si]]||0:0;const f=tr.querySelector('.fin');f.textContent=Math.floor(si?stage(X.stats[si],bo):X.stats[0]);f.className='fin'+(bo>0?' bup':bo<0?' bdn':'')});const tot=STATS.reduce((a,x)=>a+(+c.evs[x]||0),0);const tt=box.querySelector('.sttot');if(tt){tt.textContent=tot+'/66 puntos';tt.className='tiny sttot '+(tot>66?'warn':'muted')}}
+function editFields(c,M,abil){return `<div class="fg fg3"><label>Naturaleza<select data-k="nature">${opts(Object.keys(NAT).map(nn=>[nn,nn+(NAT[nn].length?` (+${SN[NAT[nn][0]]} −${SN[NAT[nn][1]]})`:'')]),c.nature)}</select></label><label>Objeto<input data-k="item" list="itemsc" value="${esc(c.item)}" autocomplete="off"></label><label>Habilidad<select data-k="ability">${opts(abil.map(a=>[a,a]),c.mega&&M?M.abil[0]:c.ability)}</select></label><label>Estado<select data-k="status">${opts([['','Sano'],['brn','Quemado'],['par','Paralizado']],c.status)}</select></label><label>PS %<input data-k="hp" inputmode="numeric" value="${c.hp}"></label>${M?`<label class="megachk"><input type="checkbox" data-k="mega" ${c.mega?'checked':''}> Mega</label>`:''}</div>`}
 function panel(k,title){const c=C[k];const s0=sp(c.species);const M=megaOf(c);const X=combatant(c);const ls=s0?(D.LS[s0.id]||[]).map(i=>D.mk[i]):[];
- const abil=(M&&c.mega?M.abil:s0?s0.abil:[]);const tot=STATS.reduce((a,x)=>a+(+c.evs[x]||0),0);
+ const abil=(M&&c.mega?M.abil:s0?s0.abil:[]);
  const quick=[...new Map(S.teams.flatMap(t=>teamSets(t)).map(s=>[s.species,s])).values()].slice(0,12);
- return `<div class="card" data-side="${k}" style="display:grid;gap:10px"><div class="row"><h3 class="sp" style="margin:0">${title}</h3>${X.types.map(tyChip).join(' ')}</div>
- <label>Pokémon<input data-k="species" list="dexc" value="${esc(c.species)}" autocomplete="off"></label>
- ${quick.length?`<div class="row tiny"><span class="muted">De tus equipos:</span>${quick.map((s,i)=>`<button class="sm ghost" data-quick="${k}|${i}">${esc(s.species)}</button>`).join('')}</div>`:''}
- <div class="fg"><label>Objeto<input data-k="item" list="itemsc" value="${esc(c.item)}" autocomplete="off"></label><label>Habilidad<select data-k="ability">${opts(abil.map(a=>[a,a]),c.mega&&M?M.abil[0]:c.ability)}</select></label><label>Naturaleza<select data-k="nature">${opts(Object.keys(NAT).map(n=>[n,n+(NAT[n].length?` (+${SN[NAT[n][0]]} −${SN[NAT[n][1]]})`:'')]),c.nature)}</select></label></div>
- ${M?`<label class="row" style="display:flex;color:var(--ink)"><input type="checkbox" data-k="mega" ${c.mega?'checked':''} style="width:22px;min-height:22px"> Megaevolucionado (${esc(M.name)})</label>`:''}
- <div><div class="row tiny"><span class="muted sp">Puntos de estadística (${tot}/66)</span><span class="muted">Stats: ${X.stats.join(' / ')}</span></div>
- <div class="spgrid">${STATS.map(x=>`<label>${SN[x]}<input data-ev="${x}" inputmode="numeric" value="${c.evs[x]||0}"></label>`).join('')}</div></div>
- <div class="spgrid">${['atk','def','spa','spd','spe'].map(x=>`<label>${SN[x]} ±<select data-bo="${x}">${[6,5,4,3,2,1,0,-1,-2,-3,-4,-5,-6].map(v=>`<option value="${v}"${(c.boosts[x]||0)===v?' selected':''}>${v>0?'+'+v:v}</option>`).join('')}</select></label>`).join('')}<label>PS %<input data-k="hp" inputmode="numeric" value="${c.hp}"></label></div>
- <div class="fg"><label>Estado<select data-k="status">${opts([['','Sano'],['brn','Quemado'],['par','Paralizado']],c.status)}</select></label></div>
+ return `<div class="card mcp" data-side="${k}"><div class="mcp-head">${sprite(X.s.name,'png','mcp-spr')}<div class="mcp-id"><span class="tiny muted sp">${title}</span><input data-k="species" list="dexc" value="${esc(c.species)}" autocomplete="off" aria-label="Pokémon"><span class="row" style="gap:4px">${X.types.map(tyChip).join('')}</span></div></div>
+ ${quick.length?`<div class="quick">${quick.map((s,i)=>`<button class="qbtn" data-quick="${k}|${i}" title="${esc(s.species)}">${sprite(s.species,'png','mini-spr')}</button>`).join('')}</div>`:''}
+ <div class="calcbody"><div>${statTable(c,X)}</div><div style="display:grid;gap:8px;align-content:start">${editFields(c,M,abil)}
  <datalist id="mv${k}">${ls.map(m=>`<option value="${esc(D.M[m][0])}">`).join('')}</datalist>
- <div class="moves">${[0,1,2,3].map(i=>`<input data-mv="${i}" list="mv${k}" value="${esc(c.moves[i]||'')}" placeholder="Movimiento ${i+1}" autocomplete="off">`).join('')}</div></div>`}
+ <div class="moves">${[0,1,2,3].map(i=>`<input data-mv="${i}" list="mv${k}" value="${esc(c.moves[i]||'')}" placeholder="Movimiento ${i+1}" autocomplete="off">`).join('')}</div></div></div></div>`}
 R.calc=()=>{ensureCalc();const F=C.field;
  return `<div class="row" style="margin-bottom:16px"><h1 class="sp">Calculadora</h1><button data-act="swap">Intercambiar lados</button></div>
  <datalist id="dexc">${Object.values(D.P).map(p=>`<option value="${esc(p[0])}">`).join('')}</datalist><datalist id="itemsc">${Object.values(D.I).map(i=>`<option value="${esc(i[0])}">`).join('')}</datalist>
@@ -558,36 +573,53 @@ function calcOut(){const A=combatant(C.a),B=combatant(C.d),F=C.field;const sa=st
  $('#outD').innerHTML=`<h3>${esc(B.s.name)} ataca a ${esc(A.s.name)}</h3>${mB.map(m=>resRow(B,A,m,F)).join('')||'<p class="muted">Añade movimientos al defensor para ver su daño.</p>'}`}
 R.calcAfter=()=>{calcOut();
  for(const box of document.querySelectorAll('[data-side]')){const k=box.dataset.side;const c=C[k];
-  box.addEventListener('input',e=>{const t=e.target;if(t.dataset.ev){c.evs[t.dataset.ev]=Math.max(0,Math.min(32,+t.value||0))}else if(t.dataset.mv)c.moves[+t.dataset.mv]=t.value;else if(t.dataset.k==='hp')c.hp=Math.max(1,Math.min(100,+t.value||100));else if(t.dataset.k==='item'){c.item=t.value}else return;calcOut()});
-  box.addEventListener('change',e=>{const t=e.target;if(t.dataset.bo){c.boosts[t.dataset.bo]=+t.value;calcOut()}else if(t.dataset.k==='species'){if(sp(t.value)){C[k]=blank(t.value);render()}}else if(t.dataset.k==='mega'){c.mega=t.checked;render()}else if(t.dataset.k==='item'){c.mega=!!megaOf(c);render()}else if(['ability','nature','status'].includes(t.dataset.k)){c[t.dataset.k]=t.value;render()}})}}
+  box.addEventListener('input',e=>{const t=e.target;if(t.dataset.ev){c.evs[t.dataset.ev]=Math.max(0,Math.min(32,+t.value||0))}else if(t.dataset.mv)c.moves[+t.dataset.mv]=t.value;else if(t.dataset.k==='hp')c.hp=Math.max(1,Math.min(100,+t.value||100));else if(t.dataset.k==='item'){c.item=t.value}else return;liveStats(box,c);calcOut()});
+  box.addEventListener('change',e=>{const t=e.target;if(t.dataset.bo){c.boosts[t.dataset.bo]=+t.value;liveStats(box,c);calcOut()}else if(t.dataset.k==='species'){if(sp(t.value)){C[k]=blank(t.value);render()}}else if(t.dataset.k==='mega'){c.mega=t.checked;render()}else if(t.dataset.k==='item'){c.mega=!!megaOf(c);render()}else if(['ability','nature','status'].includes(t.dataset.k)){c[t.dataset.k]=t.value;render()}})}}
 
 /* MULTICALC */
-const MC={mine:[0,1],oppText:'',opp:['Gholdengo','Dragonite'],assume:'off'};
+const MC={mine:[0,1],oppText:'',opp:['Gholdengo','Dragonite'],assume:'off',c:{},open:{m0:1,m1:1,o0:1,o1:1}};
 function assumeSet(name){const s=sp(name);const b=blank(name);if(!s)return b;if(MC.assume==='off'){const ph=s.bs[1]>=s.bs[3];b.evs[ph?'atk':'spa']=32;b.evs.spe=32;b.evs.hp=2;b.nature=ph?'Adamant':'Modest'}else if(MC.assume==='bulk'){b.evs.hp=32;b.evs.def=17;b.evs.spd=17}return b}
-R.multicalc=()=>{const t=teamById(S.cfg.team)||S.teams[0];const ss=teamSets(t);const oppSets=parseTeam(MC.oppText);
- const sel=(i)=>`<select data-mine="${i}">${opts(ss.map((s,j)=>[String(j),s.species]),String(MC.mine[i]))}</select>`;
- const oppOpts=oppSets.length?oppSets.map(s=>[s.species,s.species]):null;
- return `<div class="row" style="margin-bottom:6px"><h1 class="sp">Multicalc 2v2</h1></div><p class="muted" style="margin-top:0">Todos tus ataques contra los dos rivales del campo, y los suyos contra ti, en un turno. Usa el clima y los toggles de la Calculadora.</p>
+function mcTeam(){const t=teamById(S.cfg.team)||S.teams[0];return {t,ss:teamSets(t)}}
+function mcCfg(k){if(MC.c[k])return MC.c[k];const {ss}=mcTeam();const i=+k[1];let c;
+ if(k[0]==='m'){c=fromSet(ss[MC.mine[i]]||ss[0])}else{const n=MC.opp[i];const os=parseTeam(MC.oppText).find(x=>toId(x.species)===toId(n));c=assumeSet(n);if(os)Object.assign(c,{item:os.item,ability:os.ability||c.ability,moves:os.moves.slice(),mega:!!megaOf(os),evs:Object.values(os.evs||{}).some(v=>+v)?Object.assign({},os.evs):c.evs,nature:Object.values(os.evs||{}).some(v=>+v)?os.nature:c.nature})}
+ return MC.c[k]=c}
+function mcReset(k){delete MC.c[k]}
+function mcPanel(k){const c=mcCfg(k);const s0=sp(c.species);const M=megaOf(c);const X=combatant(c);const S1=X.s;const mine=k[0]==='m';const i=+k[1];const {ss}=mcTeam();
+ const abil=(M&&c.mega?M.abil:s0?s0.abil:[]);const tot=STATS.reduce((a,x)=>a+(+c.evs[x]||0),0);const ls=s0?(D.LS[s0.id]||[]).map(n=>D.mk[n]):[];const n=NAT[c.nature]||[];const open=MC.open[k];
+ const pick=mine?`<select data-mine="${i}" aria-label="Pokémon">${opts(ss.map((x,j)=>[String(j),x.species]),String(MC.mine[i]))}</select>`:(()=>{const o=parseTeam(MC.oppText);return o.length?`<select data-opp="${i}" aria-label="Pokémon">${opts(o.map(x=>[x.species,x.species]),MC.opp[i])}</select>`:`<input data-opp="${i}" list="dexm" value="${esc(MC.opp[i])}" autocomplete="off" aria-label="Pokémon">`})();
+ return `<div class="card mcp${mine?' me':''}" data-mc="${k}"><div class="mcp-head">${sprite(S1.name,'png','mcp-spr')}<div class="mcp-id"><span class="tiny muted sp">${mine?(i?'Tu derecha':'Tu izquierda'):'Rival '+(i+1)}</span>${pick}<span class="row" style="gap:4px">${X.types.map(tyChip).join('')}</span></div><button class="sm ghost mcp-tg" data-mctoggle="${k}" aria-expanded="${open?'true':'false'}" title="${open?'Plegar':'Editar stats'}" aria-label="${open?'Plegar':'Editar stats'}">${open?'▴':'✎'}</button></div>
+ ${open?`${statTable(c,X)}
+ ${editFields(c,M,abil)}
+ <datalist id="mvm${k}">${ls.map(m=>`<option value="${esc(D.M[m][0])}">`).join('')}</datalist><div class="moves">${[0,1,2,3].map(q=>`<input data-mv="${q}" list="mvm${k}" value="${esc(c.moves[q]?((mv(c.moves[q])||{}).name||c.moves[q]):'')}" placeholder="Movimiento ${q+1}" autocomplete="off">`).join('')}</div>
+ <button class="sm ghost" data-mcreset="${k}">Restablecer</button>`:`<div class="tiny muted">${esc(c.item||'Sin objeto')} · ${esc(c.nature)} · ${X.stats.join(' / ')}</div>`}</div>`}
+R.multicalc=()=>{const {t,ss}=mcTeam();const F=C.field;
+ return `<div class="row" style="margin-bottom:6px"><h1 class="sp">Multicalc 2v2</h1></div><p class="muted" style="margin-top:0">Todos tus ataques contra los dos rivales del campo, y los suyos contra ti, en un turno. Toca los puntos, la naturaleza o los modificadores de cualquiera y el cálculo se actualiza.</p>
  ${!ss.length?'<div class="card empty"><p>Guarda un equipo primero para elegir tus dos Pokémon.</p><a href="#equipos"><button class="pri">Ir a Equipos</button></a></div>':`
- <div class="flex2" style="margin-bottom:16px"><div class="card" style="display:grid;gap:10px"><h3 style="margin:0">Tu lado</h3><label>Equipo<select data-mteam>${opts(S.teams.map(x=>[x.id,x.name]),t.id)}</select></label><div class="fg"><label>Izquierda${sel(0)}</label><label>Derecha${sel(1)}</label></div></div>
- <div class="card" style="display:grid;gap:10px"><h3 style="margin:0">Rivales</h3><div class="fg">${[0,1].map(i=>oppOpts?`<label>Rival ${i+1}<select data-opp="${i}">${opts(oppOpts,MC.opp[i])}</select></label>`:`<label>Rival ${i+1}<input data-opp="${i}" list="dexm" value="${esc(MC.opp[i])}" autocomplete="off"></label>`).join('')}</div>
- <datalist id="dexm">${Object.values(D.P).map(p=>`<option value="${esc(p[0])}">`).join('')}</datalist>
- <label>Inversión supuesta del rival<select data-assume>${opts([['off','Ofensiva: 32 ataque + 32 velocidad'],['bulk','Defensiva: 32 PS, 17 Def, 17 DfE'],['none','Sin puntos']],MC.assume)}</select></label>
- <details><summary class="small" style="cursor:pointer;font-weight:600">Pegar el equipo rival (OTS)</summary><textarea data-ots style="margin-top:8px" placeholder="Pega la hoja abierta del rival en formato Showdown">${esc(MC.oppText)}</textarea></details></div></div>
+ <datalist id="dexm">${Object.values(D.P).map(p=>`<option value="${esc(p[0])}">`).join('')}</datalist><datalist id="itemsc">${Object.values(D.I).map(x=>`<option value="${esc(x[0])}">`).join('')}</datalist>
+ <div class="card" style="margin-bottom:16px;display:grid;gap:10px"><div class="row"><label style="flex:1 1 200px">Tu equipo<select data-mteam>${opts(S.teams.map(x=>[x.id,x.name]),t.id)}</select></label><label style="flex:1 1 260px">Inversión supuesta del rival<select data-assume>${opts([['off','Ofensiva: 32 ataque + 32 velocidad'],['bulk','Defensiva: 32 PS, 17 Def, 17 DfE'],['none','Sin puntos']],MC.assume)}</select></label></div>
+ <div class="row"><div class="seg">${[['','Sin clima'],['sun','Sol'],['rain','Lluvia'],['sand','Arena'],['snow','Nieve']].map(([v,l])=>`<button class="${F.weather===v?'on':''}" data-fw="${v}">${l}</button>`).join('')}</div>
+ <div class="seg">${[['','Sin campo'],['electric','Eléctrico'],['grassy','Hierba'],['psychic','Psíquico'],['misty','Niebla']].map(([v,l])=>`<button class="${F.terrain===v?'on':''}" data-ft="${v}">${l}</button>`).join('')}</div>
+ ${[['spread','Área a 2'],['hh','Refuerzo'],['screen','Pantallas'],['crit','Crítico']].map(([k,l])=>`<label class="pill row" style="display:flex;color:var(--ink);font-weight:600"><input type="checkbox" data-ff="${k}" ${F[k]?'checked':''} style="width:20px;min-height:20px"> ${l}</label>`).join('')}</div>
+ <details><summary class="small" style="cursor:pointer;font-weight:600">Pegar el equipo rival (OTS)</summary><textarea data-ots style="margin-top:8px" placeholder="Pega la hoja abierta del rival en formato Showdown">${esc(MC.oppText)}</textarea></details></div>
+ <div class="mcgrid"><div class="mcside"><h3 class="sp">Tu lado</h3><div class="mcpair">${mcPanel('m0')}${mcPanel('m1')}</div></div><div class="mcside"><h3 class="sp">Rivales</h3><div class="mcpair">${mcPanel('o0')}${mcPanel('o1')}</div></div></div>
  <div id="mcout"></div>`}`};
-function mcOut(){const t=teamById(S.cfg.team)||S.teams[0];const ss=teamSets(t);if(!ss.length)return;const oppSets=parseTeam(MC.oppText);
- const mine=MC.mine.map(i=>ss[i]||ss[0]).map(s=>combatant(fromSet(s)));const opp=MC.opp.map(n=>{const os=oppSets.find(s=>toId(s.species)===toId(n));const b=assumeSet(n);if(os){Object.assign(b,{item:os.item,ability:os.ability||b.ability,moves:os.moves.slice(),mega:!!megaOf(os)})}return combatant(b)});
- const F=Object.assign({},C.field);const cell=(A,B,m)=>{const r=damage(A,B,m,F);if(!r)return '<td class="muted">—</td>';const hp=B.stats[0];return `<td><span class="pc">${Math.round(100*r.min/hp)}–${Math.round(100*r.max/hp)}%</span><div class="tiny ko">${r.e?koText(r,hp):'Inmune'}</div></td>`};
- const tbl=(atk,def,title)=>`<div class="card"><h3>${title}</h3><div class="scroll"><table class="mc"><thead><tr><th>Ataque</th>${def.map(d=>`<th>${monChip(d.s.name)}</th>`).join('')}</tr></thead><tbody>${atk.map(a=>{const ms=a.c.moves.map(mv).filter(m=>m&&m.cat!=='X');return `<tr><th colspan="${def.length+1}" style="padding-top:12px">${monChip(a.s.name)} <span class="tiny muted">Vel ${a.stats[5]}</span></th></tr>`+(ms.map(m=>`<tr><td><span class="mv" style="--c:${TC[m.type]}">${esc(m.name)}</span>${m.spread?' <span class="tiny muted">área</span>':''}</td>${def.map(d=>cell(a,d,m)).join('')}</tr>`).join('')||`<tr><td colspan="3" class="muted">Sin movimientos conocidos${title.startsWith('Ellos')?': pega su OTS':''}</td></tr>`)}).join('')}</tbody></table></div></div>`;
- const order=[...mine.map(x=>({n:x.s.name,v:Math.floor(x.stats[5]*(x.item==='choicescarf'?1.5:1)),me:1})),...opp.map(x=>({n:x.s.name,v:x.stats[5]}))].sort((a,b)=>b.v-a.v);
- $('#mcout').innerHTML=`<div class="card" style="margin-bottom:16px"><h3>Orden de velocidad del turno</h3><div class="row">${order.map((o,i)=>`<span class="chip" style="${o.me?'background:var(--acc);color:#1d0703':''}">${i+1}. ${esc(o.n)} · ${o.v}</span>`).join('')}</div><p class="note">Velocidad rival según la inversión supuesta. Tu pañuelo cuenta; sin Viento Afín.</p></div><div class="grid">${tbl(mine,opp,'Tú atacas')}${tbl(opp,mine,'Ellos atacan')}</div>`}
+function mcOut(){const {ss}=mcTeam();if(!ss.length||!$('#mcout'))return;
+ const mine=['m0','m1'].map(k=>combatant(mcCfg(k)));const opp=['o0','o1'].map(k=>combatant(mcCfg(k)));
+ const F=Object.assign({},C.field);const cell=(A,B,m)=>{const r=damage(A,B,m,F);if(!r)return '<td class="muted">—</td>';const hp=B.stats[0];const cur=Math.max(1,Math.floor(hp*(B.c.hp||100)/100));return `<td><span class="pc">${Math.round(100*r.min/hp)}–${Math.round(100*r.max/hp)}%</span><div class="tiny ko">${r.e?koText(r,cur):'Inmune'}</div></td>`};
+ const tbl=(atk,def,title)=>`<div class="card"><h3>${title}</h3><div class="scroll"><table class="mc"><thead><tr><th>Ataque</th>${def.map(d=>`<th>${monChip(d.s.name)}</th>`).join('')}</tr></thead><tbody>${atk.map(a=>{const ms=a.c.moves.map(mv).filter(m=>m&&m.cat!=='X');return `<tr><th colspan="${def.length+1}" style="padding-top:12px">${monChip(a.s.name)} <span class="tiny muted">Vel ${Math.floor(spdOf(a))}</span></th></tr>`+(ms.map(m=>`<tr><td><span class="mv" style="--c:${TC[m.type]}">${esc(m.name)}</span>${m.spread?' <span class="tiny muted">área</span>':''}</td>${def.map(d=>cell(a,d,m)).join('')}</tr>`).join('')||`<tr><td colspan="3" class="muted">Sin movimientos: añádelos en su ficha</td></tr>`)}).join('')}</tbody></table></div></div>`;
+ const order=[...mine.map(x=>({x,me:1})),...opp.map(x=>({x}))].map(o=>({n:o.x.s.name,v:Math.floor(spdOf(o.x)),me:o.me})).sort((a,b)=>b.v-a.v);
+ $('#mcout').innerHTML=`<div class="card" style="margin:16px 0"><h3>Orden de velocidad del turno</h3><div class="row">${order.map((o,i)=>`<span class="chip" style="${o.me?'background:var(--acc);color:#1d0703':''}">${i+1}. ${monChip(o.n)} · ${o.v}</span>`).join('')}</div><p class="note">Cuenta puntos, naturaleza, modificadores de Velocidad, pañuelo y parálisis. Sin Viento Afín.</p></div><div class="grid">${tbl(mine,opp,'Tú atacas')}${tbl(opp,mine,'Ellos atacan')}</div>`}
+function spdOf(X){const c=X.c;return stage(X.stats[5],c.boosts.spe||0)*(X.item==='choicescarf'?1.5:1)*(c.status==='par'?.5:1)}
 R.multicalcAfter=()=>{if(!$('#mcout'))return;mcOut();const app=$('#app');
- app.querySelectorAll('[data-mine]').forEach(e=>e.onchange=()=>{MC.mine[+e.dataset.mine]=+e.value;mcOut()});
- app.querySelectorAll('[data-opp]').forEach(e=>e.onchange=()=>{if(sp(e.value)){MC.opp[+e.dataset.opp]=sp(e.value).name;mcOut()}});
- const mt=app.querySelector('[data-mteam]');if(mt)mt.onchange=()=>{saveCfg({team:mt.value});MC.mine=[0,1];render()};
- const as=app.querySelector('[data-assume]');as.onchange=()=>{MC.assume=as.value;mcOut()};
- const ot=app.querySelector('[data-ots]');ot.onchange=()=>{MC.oppText=ot.value;const o=parseTeam(ot.value);if(o.length>=2)MC.opp=[o[0].species,o[1].species];render()}}
-
+ app.querySelectorAll('[data-mine]').forEach(e=>e.onchange=()=>{const i=+e.dataset.mine;MC.mine[i]=+e.value;mcReset('m'+i);render()});
+ app.querySelectorAll('[data-opp]').forEach(e=>e.onchange=()=>{if(sp(e.value)){const i=+e.dataset.opp;MC.opp[i]=sp(e.value).name;mcReset('o'+i);render()}});
+ const mt=app.querySelector('[data-mteam]');if(mt)mt.onchange=()=>{saveCfg({team:mt.value});MC.mine=[0,1];mcReset('m0');mcReset('m1');render()};
+ const as=app.querySelector('[data-assume]');as.onchange=()=>{MC.assume=as.value;mcReset('o0');mcReset('o1');render()};
+ const ot=app.querySelector('[data-ots]');ot.onchange=()=>{MC.oppText=ot.value;const o=parseTeam(ot.value);if(o.length>=2)MC.opp=[o[0].species,o[1].species];mcReset('o0');mcReset('o1');render()};
+ const live=box=>{liveStats(box,mcCfg(box.dataset.mc));mcOut()};
+ for(const box of app.querySelectorAll('[data-mc]')){const c=mcCfg(box.dataset.mc);
+  box.addEventListener('input',e=>{const t=e.target;if(t.dataset.ev){c.evs[t.dataset.ev]=Math.max(0,Math.min(32,+t.value||0))}else if(t.dataset.mv)c.moves[+t.dataset.mv]=t.value;else if(t.dataset.k==='hp')c.hp=Math.max(1,Math.min(100,+t.value||100));else if(t.dataset.k==='item')c.item=t.value;else return;live(box)});
+  box.addEventListener('change',e=>{const t=e.target;if(t.dataset.bo){c.boosts[t.dataset.bo]=+t.value;live(box)}else if(t.dataset.k==='mega'){c.mega=t.checked;render()}else if(t.dataset.k==='item'){c.mega=!!megaOf(c);render()}else if(['ability','nature','status'].includes(t.dataset.k)){c[t.dataset.k]=t.value;render()}})}}
 /* VELOCIDADES */
 const V={tw:false,tr:false,q:'',only:false};
 R.velocidad=()=>`<div class="row" style="margin-bottom:6px"><h1 class="sp">Velocidades</h1></div><p class="muted" style="margin-top:0">Toda la Pokédex de Champions con 32 puntos en Velocidad, comparada con tu equipo.</p>
@@ -786,6 +818,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  if(b.id==='ppgo'){ppImport();return}
  if(d.slot!=null&&editTeam&&view==='equipos'){editTeam.active=+d.slot;refreshTeam();return}
  if(d.pcsel){pcSel=d.pcsel;render();return}
+ if(d.mctoggle){MC.open[d.mctoggle]=!MC.open[d.mctoggle];render();return}
+ if(d.mcreset){mcReset(d.mcreset);render();return}
  if(d.pcpage){pcPage+=+d.pcpage;pcSel=null;render();return}
  if(d.livecalc){const r=liveRoom();const side=sideOf(r);const ss=teamSets(teamById(S.cfg.team)||S.teams[0]);let mine=null;if(r&&side)for(const pos in r.active)if(pos.startsWith(side)){mine=ss.find(x=>toId(r.active[pos]).startsWith(toId(x.species)));if(mine)break}ensureCalc();if(mine)C.a=fromSet(mine);C.d=assumeSet(d.livecalc);location.hash='calc';return}
  if(d.act==='sd-team'){const t=teamById($('#sdteam').value);if(!t)return;saveCfg({sdfmt:$('#sdfmt').value});const r=await DESK.sendTeam(t.name,exportTeam(teamSets(t)),$('#sdfmt').value);toast(r&&r.ok?'Equipo en Showdown, carpeta Burned':'No se pudo: '+(r&&r.motivo||'error'));return}
