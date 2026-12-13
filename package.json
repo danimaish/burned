@@ -1,7 +1,7 @@
 {
   "name": "burned",
   "productName": "Burned",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Burned: Pokémon Showdown dentro, partidas de VGC registradas solas, panel, calculadora, optimizador y más.",
   "main": "src/main.js",
   "private": true,
@@ -21,21 +21,56 @@
   "build": {
     "appId": "app.burned.vgc",
     "productName": "Burned",
-    "directories": { "output": "release", "buildResources": "build" },
-    "files": ["src/**", "renderer/**", "package.json"],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**",
+      "renderer/**",
+      "package.json"
+    ],
     "mac": {
       "category": "public.app-category.games",
-      "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }],
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
       "icon": "build/icon.png",
       "identity": null
     },
-    "dmg": { "artifactName": "Burned-${version}-mac-${arch}.${ext}" },
+    "dmg": {
+      "artifactName": "Burned-${version}-mac-${arch}.${ext}"
+    },
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "build/icon.png",
       "signAndEditExecutable": false
     },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "artifactName": "Burned-${version}-windows-setup.${ext}" },
-    "linux": { "target": ["AppImage"], "icon": "build/icon.png", "category": "Game", "artifactName": "Burned-${version}-linux.${ext}" }
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Burned-${version}-windows-setup.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "icon": "build/icon.png",
+      "category": "Game",
+      "artifactName": "Burned-${version}-linux.${ext}"
+    }
   }
 }

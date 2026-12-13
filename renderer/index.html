@@ -108,6 +108,56 @@ body:has(#play:not(.off)){overflow:hidden}
 #play.off{position:fixed;left:-20000px;top:0;width:1200px;height:800px}
 #sdview{width:100%;height:100%;border:0;border-radius:12px;overflow:hidden;background:#fff}
 #live{overflow:auto}
+.tb-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.tb-name{flex:1 1 240px;max-width:420px;font:700 22px "Chakra Petch",sans-serif;background:transparent;border-color:transparent}.tb-name:hover,.tb-name:focus{border-color:var(--line);background:var(--panel)}
+.arena{position:relative;height:clamp(200px,24vw,290px);border-radius:16px;overflow:hidden;background:radial-gradient(70% 90% at 50% 120%,rgba(255,98,36,.2),transparent 60%),linear-gradient(180deg,#0e0e10,#141416 60%,#0b0b0c);border:1px solid #ffffff12;margin-bottom:12px}
+.arena::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.3px) 0 0/8px 8px;-webkit-mask:linear-gradient(180deg,#000,transparent 75%);mask:linear-gradient(180deg,#000,transparent 75%)}
+.arena-stage{position:absolute;left:0;right:0;bottom:9%;z-index:1;display:flex;justify-content:space-evenly;align-items:flex-end;padding:0 2%}
+.arena-mon{position:relative;display:flex;justify-content:center;align-items:flex-end;width:15%;height:clamp(110px,17vw,200px);padding:0;min-height:0;background:none;border:0;border-radius:0;cursor:pointer}
+.arena-mon img,.arena-mon .spr-dot{position:relative;z-index:1;max-height:100%;max-width:100%;object-fit:contain;transition:filter .2s,transform .2s}
+.arena-mon:hover img{transform:translateY(-3px)}
+.arena-shadow{position:absolute;bottom:-8px;left:8%;right:8%;height:18px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.18),transparent)}
+.arena-mon.on .arena-shadow{background:radial-gradient(closest-side,rgba(255,98,36,.8),rgba(255,98,36,.15) 70%,transparent);box-shadow:0 0 30px rgba(255,98,36,.35)}
+.has-active .arena-mon:not(.on) img{filter:grayscale(.5) brightness(.5)}.has-active .arena-mon:not(.on):hover img{filter:grayscale(.2) brightness(.8)}
+.arena-empty{position:absolute;inset:0;display:grid;place-items:center;color:#b9b2ad;z-index:1}
+.arena.mini{height:130px;margin:12px 0}.arena.mini .arena-stage{bottom:12%}.arena.mini .arena-mon{height:84px;cursor:inherit}
+.tcard-arena{display:block;width:100%;padding:0;background:none;min-height:0;border-radius:16px}
+.slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.slot{position:relative;display:flex;align-items:center;gap:8px;min-height:64px;padding:4px 10px 4px 6px;border-radius:14px;background:var(--panel);border:1px solid var(--line);text-align:left;font-weight:600}
+.slot.empty{flex-direction:column;justify-content:center;gap:0;color:var(--mute);font-size:13px}.slot.empty b{font-size:24px;line-height:1}
+.slot.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 22px rgba(255,98,36,.15)}
+.slot-img{width:48px;height:48px;object-fit:contain;flex:none}.slot .spr-dot{width:34px;height:34px;flex:none}
+.slot-info{display:flex;flex-direction:column;gap:2px;min-width:0}.slot-info b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots{display:flex;gap:4px}.dots i{width:9px;height:9px;border-radius:50%}
+.slot-item{font-size:12px;color:var(--mute);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mega-tag{position:absolute;top:4px;right:6px;font-style:normal;font-size:11px;font-weight:800;padding:1px 6px;border-radius:6px;background:linear-gradient(135deg,#ff6ad5,#8c6cff);color:#fff}
+.spr-dot{display:inline-block;width:56px;height:56px;border-radius:50%;opacity:.85}
+.pcbox{display:grid;grid-template-columns:clamp(260px,26vw,380px) minmax(0,1fr);gap:10px;padding:10px;background:#7483bd radial-gradient(rgba(255,255,255,.12) 1.5px,transparent 1.6px) 0 0/10px 10px;border:3px solid #262b45;border-radius:14px;box-shadow:0 24px 60px #0006;color:#262b45;min-height:calc(100vh - 170px)}
+.pc-izq{display:flex;flex-direction:column;gap:8px;min-width:0;background:#56649a;border:2px solid #262b45;border-radius:10px;padding:10px}
+.pc-etq{align-self:flex-start;font-size:12px;font-weight:900;letter-spacing:.12em;color:#3a3d55;background:linear-gradient(#fff,#d6d8e4);border:2px solid #262b45;border-radius:6px;padding:2px 10px}
+.pc-retrato{height:clamp(150px,20vw,230px);display:grid;place-items:center;border:2px solid #262b45;border-radius:8px;overflow:hidden;background:#8fd870 radial-gradient(#b4ee96 30%,transparent 32%) 0 0/14px 14px}
+.pc-retrato img{max-height:88%;max-width:88%;object-fit:contain}.pc-retrato .spr-dot{width:90px;height:90px}
+.pc-dato{display:flex;align-items:center;gap:8px;color:#fff;text-shadow:1px 1px 0 #262b45}.pc-dato b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-mega{position:static;text-shadow:none}
+.pc-especie{margin-top:-6px;font-size:12px;font-weight:700;color:#e6e9fb;text-shadow:1px 1px 0 #262b45}
+.pc-tipos{display:flex;gap:4px;min-height:20px}
+.pc-datos{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;margin:0;padding:8px 10px;font-size:13px;background:#f4f2ff;color:#262b45;border:2px solid #262b45;border-radius:8px}
+.pc-datos dt{font-weight:800;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:#56649a;align-self:center}.pc-datos dd{margin:0;overflow-wrap:anywhere}
+.pc-botones{display:flex;gap:6px;flex-wrap:wrap}.pc-botones button,.pc-btn{min-height:34px;background:linear-gradient(#fff,#d6d8e4);color:#262b45;border:2px solid #262b45;border-radius:8px;font-weight:800}
+.pc-botones button:hover,.pc-btn:hover{background:linear-gradient(#fff,#f3e7b8)}
+.pc-vacio{color:#fff;text-shadow:1px 1px 0 #262b45;font-weight:700}
+.pc-buscar{margin-top:auto;background:#f4f2ff;color:#262b45;border:2px solid #262b45;border-radius:8px}
+.pc-der{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pc-cab{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 4px 12px;background:linear-gradient(#f6b060,#d97c34);border:2px solid #262b45;border-radius:9px}
+.pc-cab h3{margin:0;color:#fff;font-size:14px;letter-spacing:.1em;text-shadow:1px 1px 0 #262b45}
+.pc-nombre{display:flex;align-items:center;justify-content:center;gap:16px;padding:5px;background:#e0607a;border:2px solid #262b45;border-radius:9px}
+.pc-nombre span{min-width:150px;text-align:center;font-size:14px;font-weight:900;letter-spacing:.14em;color:#3a3d55;background:linear-gradient(#fffaf0,#f2dfbd);border:2px solid #262b45;border-radius:7px;padding:3px 14px}
+.pc-nombre button{background:none;border:0;min-height:34px;font-size:18px;color:#f8e050;text-shadow:1px 1px 0 #262b45,-1px -1px 0 #262b45;padding:0 6px}.pc-nombre button:disabled{opacity:.3;cursor:default}
+.pc-fondo{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:clamp(60px,7vw,84px);align-content:start;gap:4px;padding:10px;background-color:#9ed6e2;background-image:linear-gradient(45deg,#b6e4ee 25%,transparent 25%,transparent 75%,#b6e4ee 75%),linear-gradient(45deg,#b6e4ee 25%,transparent 25%,transparent 75%,#b6e4ee 75%);background-size:28px 28px;background-position:0 0,14px 14px;border:2px solid #262b45;border-radius:9px}
+.pc-op{display:grid;place-items:center;min-height:64px;padding:0;background:transparent;border:2px solid transparent;border-radius:8px}
+button.pc-op:hover{background:#ffffff80;border-color:#262b45}.pc-op.actual{border-color:#f8d048;background:#f8d04859}
+.pc-icono{width:56px;height:56px;object-fit:contain;image-rendering:pixelated}.pc-op .spr-dot{width:36px;height:36px}
+@media(max-width:900px){.slots{grid-template-columns:repeat(3,minmax(0,1fr))}.pcbox{grid-template-columns:minmax(0,1fr)}.pc-fondo{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -384,11 +434,21 @@ function parseLog(txt,me){const L=String(txt).split('\n');const pl={};let side='
 
 /* EQUIPOS */
 let editTeam=null;
+/* SPRITES Y ARENA */
+const SPR='https://play.pokemonshowdown.com/sprites/';
+function spriteId(name){const s=sp(name);if(!s)return toId(name);const b=s.base||s.name;const f=s.base&&s.name!==s.base?s.name.slice(b.length+1):'';return toId(b)+(f?'-'+toId(f):'')}
+function sprite(name,kind,cls){const id=spriteId(name);const s=sp(name)||{types:['Normal'],name};const src=kind==='ani'?`${SPR}ani/${id}.gif`:`${SPR}gen5/${id}.png`;const fb=kind==='ani'?`${SPR}gen5/${id}.png ${SPR}dex/${id}.png`:`${SPR}dex/${id}.png`;return `<img class="${cls||''}" src="${src}" data-fb="${fb}" data-t="${esc(s.types[0])}" alt="${esc(s.name)}" draggable="false">`}
+document.addEventListener('error',e=>{const i=e.target;if(!i||i.tagName!=='IMG'||i.dataset.fb==null)return;const l=i.dataset.fb.split(' ').filter(Boolean);const n=l.shift();if(n){i.dataset.fb=l.join(' ');i.src=n}else{const d=document.createElement('span');d.className='spr-dot '+(i.className||'');d.style.background=TC[i.dataset.t]||'#888';i.replaceWith(d)}},true);
+function arenaHTML(sets,active,mini){if(!sets.length)return `<div class="arena${mini?' mini':''}"><div class="arena-empty">Añade Pokémon para ver tu equipo en la arena</div></div>`;
+ return `<div class="arena${mini?' mini':''}"><div class="arena-stage${active!=null&&!mini?' has-active':''}">${sets.map((x,i)=>{const M=megaOf(x);const n=M?M.name:x.species;return `<${mini?'span':'button'} class="arena-mon${i===active&&!mini?' on':''}" ${mini?'':`data-slot="${i}"`} title="${esc(n)}"><span class="arena-shadow"></span>${sprite(n,'ani')}</${mini?'span':'button'}>`}).join('')}</div></div>`}
+function slotsHTML(sets,active){return `<div class="slots">${[0,1,2,3,4,5].map(i=>{const x=sets[i];if(!x)return `<div class="slot empty"><b>+</b><span>Hueco ${i+1}</span></div>`;const M=megaOf(x);const S0=M||sp(x.species);return `<button class="slot${i===active?' on':''}" data-slot="${i}">${sprite(M?M.name:x.species,'png','slot-img')}<span class="slot-info"><b>${esc(x.nick||x.species)}</b><span class="dots">${(S0?S0.types:[]).map(t=>`<i style="background:${TC[t]}" title="${TES[t]}"></i>`).join('')}</span><span class="slot-item">${esc(x.item||'Sin objeto')}</span></span>${M?'<em class="mega-tag">M</em>':''}</button>`}).join('')}</div>`}
+function refreshTeam(){if(!editTeam||!$('#tarena'))return;const sets=parseTeam(editTeam.text);let a=editTeam.active;if(a==null||a>=sets.length)a=sets.length?0:null;editTeam.active=a;
+ $('#tarena').innerHTML=arenaHTML(sets,a);$('#tslots').innerHTML=slotsHTML(sets,a);$('#tdetail').innerHTML=a!=null?setCard(sets[a],a):'<div class="card empty"><p>Pega tu equipo o un enlace de Pokepaste para empezar.</p></div>';$('#tanal').innerHTML=typeTable(sets)}
 R.equipos=()=>{if(editTeam)return teamEditor();
  return `<div class="row" style="margin-bottom:16px"><h1 class="sp">Equipos</h1><button class="pri" data-act="new-team">Nuevo equipo</button></div>
  ${!S.teams.length?`<div class="card empty"><p>Pega tu equipo en formato Showdown (Exportar desde el Teambuilder). También puedes poner el enlace de pokepast.es.</p><button class="pri" data-act="new-team">Pegar mi equipo</button></div>`:
- `<div class="grid">${S.teams.map(t=>{const ss=teamSets(t);const rec=S.matches.filter(m=>m.team===t.id);const w=rec.filter(m=>m.result==='W').length;return `<div class="card"><div class="row"><h3 class="sp" style="margin:0">${esc(t.name)}</h3>${rec.length?`<span class="small"><b>${pct(w,rec.length)}%</b> <span class="muted">${w}-${rec.length-w}</span></span>`:''}</div>
- <div class="mons" style="margin:12px 0">${ss.map(s=>monChip(megaOf(s)?megaOf(s).name:s.species)).join('')}</div><div class="row"><button class="sm" data-et="${esc(t.id)}">Abrir</button><button class="sm ghost" data-ct="${esc(t.id)}">Copiar</button><button class="sm ghost" data-calc="${esc(t.id)}">Calcular</button><span class="sp"></span><button class="sm ghost" data-dt="${esc(t.id)}">Borrar</button></div></div>`}).join('')}</div>`}`};
+ `<div class="grid">${S.teams.map(t=>{const ss=teamSets(t);const rec=S.matches.filter(m=>m.team===t.id);const w=rec.filter(m=>m.result==='W').length;return `<div class="card tcard"><div class="row"><h3 class="sp" style="margin:0">${esc(t.name)}</h3>${rec.length?`<span class="small"><b>${pct(w,rec.length)}%</b> <span class="muted">${w}-${rec.length-w}</span></span>`:''}</div>
+ <button class="tcard-arena" data-et="${esc(t.id)}" aria-label="Abrir ${esc(t.name)}">${arenaHTML(ss,null,true)}</button><div class="row"><button class="sm" data-et="${esc(t.id)}">Abrir</button><button class="sm ghost" data-ct="${esc(t.id)}">Copiar</button><button class="sm ghost" data-calc="${esc(t.id)}">Calcular</button><span class="sp"></span><button class="sm ghost" data-dt="${esc(t.id)}">Borrar</button></div></div>`}).join('')}</div>`}`};
 function setCard(s,i){const S0=sp(s.species);if(!S0)return `<div class="setcard"><b>${esc(s.species)}</b><span class="warn">No está en la Pokédex de Champions</span></div>`;
  const M=megaOf(s);const base=M||S0;const st=statCalc(base.bs,s.evs,s.nature);const tot=STATS.reduce((a,k)=>a+(+s.evs[k]||0),0);const over=STATS.some(k=>s.evs[k]>32);
  return `<div class="setcard"><div class="row"><span class="disp" style="font-size:19px">${esc(s.nick||S0.name)}</span>${M?'<span class="chip">Mega</span>':''}<span class="sp"></span>${base.types.map(tyChip).join(' ')}</div>
@@ -403,16 +463,15 @@ function typeTable(sets){const mons=sets.map(s=>megaOf(s)||sp(s.species)).filter
  const hits=TYPES.filter(d=>[...cov].some(a=>eff1(a,d)===2));const miss=TYPES.filter(d=>!hits.includes(d));
  return `<div class="card"><h3>Debilidades y resistencias</h3><div class="scroll"><table><thead><tr><th>Ataque</th>${mons.map(m=>`<th class="c">${esc(m.name.replace(/-Mega.*/,' M'))}</th>`).join('')}<th class="c">Débiles</th><th class="c">Resisten</th></tr></thead><tbody>${rows}</tbody></table></div></div>
  <div class="card"><h3>Cobertura ofensiva</h3><p class="small">Tus ataques golpean de forma supereficaz a <b>${hits.length} de 18</b> tipos.</p><div class="row">${hits.map(tyChip).join(' ')}</div>${miss.length?`<p class="small" style="margin-bottom:4px">Sin golpe supereficaz contra:</p><div class="row">${miss.map(tyChip).join(' ')}</div>`:''}</div>`}
-function teamEditor(){const t=editTeam;const sets=parseTeam(t.text);
- return `<div class="row" style="margin-bottom:16px"><button class="ghost sm" data-act="close-team">← Equipos</button><h1 class="sp">${esc(t.name||'Nuevo equipo')}</h1></div>
- <div class="flex2" style="margin-bottom:16px"><div class="card" style="display:grid;gap:10px;align-content:start"><label>Nombre<input id="tname" value="${esc(t.name||'')}" placeholder="Por ejemplo, Sol de Charizard"></label>
- <div style="display:grid;gap:6px"><label>Enlace de Pokepaste<input id="tpp" placeholder="https://pokepast.es/…" autocomplete="off" inputmode="url"></label><div class="row" id="tppbox"></div></div>
- <label>Equipo en formato Showdown<textarea id="ttext" style="min-height:300px" placeholder="Incineroar @ Sitrus Berry&#10;Ability: Intimidate&#10;EVs: 32 HP / 2 Atk / 32 SpD&#10;Careful Nature&#10;- Fake Out&#10;…">${esc(t.text||'')}</textarea></label>
- <p class="note" style="margin:0">Champions usa puntos de estadística: hasta 32 por estadística y 66 en total, nivel 50, IVs al máximo. Se escriben en la línea EVs.</p>
- <div class="row"><button class="pri" data-act="save-team">Guardar</button><button data-act="copy-team">Copiar export</button><button data-act="pdf-team">PDF</button><button class="ghost" data-act="team-pc">Todo a Mi PC</button></div></div>
- <div style="display:grid;gap:16px;align-content:start">${typeTable(sets)}</div></div>
- <div class="grid" id="tcards">${sets.map(setCard).join('')}</div>`}
-R.equiposAfter=()=>{const ta=$('#ttext');if(!ta)return;const pp=$('#tpp');const ppShow=()=>{const m=String(pp.value).match(/pokepast\.es\/([0-9a-f]{8,})/i);$('#tppbox').innerHTML=m&&DESK?'<button class="sm pri" type="button" id="ppgo">Importar equipo</button><span class="small muted">Lo traemos de pokepast.es</span>':m?`<a class="pill small" style="font-weight:700;text-decoration:none" href="https://pokepast.es/${m[1]}/raw" target="_blank" rel="noopener">1. Abrir el texto del equipo</a><span class="small muted">2. Selecciona todo, copia y pégalo abajo</span>`:(pp.value.trim()?'<span class="warn">Ese enlace no parece de pokepast.es</span>':'')};pp.oninput=ppShow;ta.addEventListener('paste',()=>setTimeout(()=>{const m=ta.value.trim().match(/^https?:\/\/pokepast\.es\/[0-9a-f]+\S*$/i);if(m){pp.value=ta.value.trim();ta.value='';editTeam.text='';ppShow();pp.focus()}},0));const tn=t=>{const m=String(t).match(/^\s*(.+?)\s*\n/);return m&&!sp(m[1].split(' @ ')[0])&&!/@/.test(m[1])?m[1]:''};ta.addEventListener('change',()=>{if(!editTeam.name&&tn(ta.value)){editTeam.name=tn(ta.value);$('#tname').value=editTeam.name}});ta.oninput=()=>{editTeam.text=ta.value;clearTimeout(ta.t);ta.t=setTimeout(()=>{if(!$('#tcards'))return;const sets=parseTeam(ta.value);$('#tcards').innerHTML=sets.map(setCard).join('');ta.closest('.flex2').lastElementChild.innerHTML=typeTable(sets)},300)};$('#tname').oninput=e=>editTeam.name=e.target.value};
+function teamEditor(){const t=editTeam;
+ return `<div class="tb-bar"><button class="ghost sm" data-act="close-team">← Equipos</button><input id="tname" class="tb-name" value="${esc(t.name||'')}" placeholder="Nombre del equipo"><span class="sp"></span><button class="sm" data-act="copy-team">Exportar</button><button class="sm" data-act="pdf-team">PDF</button><button class="sm ghost" data-act="team-pc">Todo a Mi PC</button><button class="sm pri" data-act="save-team">Guardar</button></div>
+ <div id="tarena"></div><div id="tslots"></div>
+ <div class="flex2" style="margin-bottom:16px"><div id="tdetail"></div>
+ <div class="card" style="display:grid;gap:10px;align-content:start"><div style="display:grid;gap:6px"><label>Enlace de Pokepaste<input id="tpp" placeholder="https://pokepast.es/…" autocomplete="off" inputmode="url"></label><div class="row" id="tppbox"></div></div>
+ <label>Equipo en formato Showdown<textarea id="ttext" style="min-height:260px" placeholder="Incineroar @ Sitrus Berry&#10;Ability: Intimidate&#10;EVs: 32 HP / 2 Atk / 32 SpD&#10;Careful Nature&#10;- Fake Out&#10;…">${esc(t.text||'')}</textarea></label>
+ <p class="note" style="margin:0">Champions usa puntos de estadística: hasta 32 por estadística y 66 en total, nivel 50, IVs al máximo. Se escriben en la línea EVs.</p></div></div>
+ <div class="flex2" id="tanal"></div>`}
+R.equiposAfter=()=>{const ta=$('#ttext');if(!ta)return;refreshTeam();const pp=$('#tpp');const ppShow=()=>{const m=String(pp.value).match(/pokepast\.es\/([0-9a-f]{8,})/i);$('#tppbox').innerHTML=m&&DESK?'<button class="sm pri" type="button" id="ppgo">Importar equipo</button><span class="small muted">Lo traemos de pokepast.es</span>':m?`<a class="pill small" style="font-weight:700;text-decoration:none" href="https://pokepast.es/${m[1]}/raw" target="_blank" rel="noopener">1. Abrir el texto del equipo</a><span class="small muted">2. Selecciona todo, copia y pégalo abajo</span>`:(pp.value.trim()?'<span class="warn">Ese enlace no parece de pokepast.es</span>':'')};pp.oninput=ppShow;ta.addEventListener('paste',()=>setTimeout(()=>{const m=ta.value.trim().match(/^https?:\/\/pokepast\.es\/[0-9a-f]+\S*$/i);if(m){pp.value=ta.value.trim();ta.value='';editTeam.text='';ppShow();pp.focus()}},0));const tn=t=>{const m=String(t).match(/^\s*(.+?)\s*\n/);return m&&!sp(m[1].split(' @ ')[0])&&!/@/.test(m[1])?m[1]:''};ta.addEventListener('change',()=>{if(!editTeam.name&&tn(ta.value)){editTeam.name=tn(ta.value);$('#tname').value=editTeam.name}});ta.oninput=()=>{editTeam.text=ta.value;clearTimeout(ta.t);ta.t=setTimeout(()=>{if(!$('#tarena'))return;refreshTeam()},300)};$('#tname').oninput=e=>editTeam.name=e.target.value};
 
 /* CALC */
 const C={a:null,d:null,field:{weather:'',terrain:'',spread:true,crit:false,hh:false,screen:false,doubles:true}};
@@ -671,12 +730,18 @@ function deskInit(){const pl=$('#play');pl.innerHTML='<webview id="sdview" src="
 async function ppImport(){const b=$('#ppgo');if(b){b.disabled=true;b.textContent='Importando…'}try{const j=await DESK.pokepaste($('#tpp').value);editTeam.text=String(j.paste||'').replace(/\r/g,'').trim();if(!String(editTeam.name||'').trim()&&j.title)editTeam.name=j.title;render();toast(parseTeam(editTeam.text).length+' Pokémon importados. Pulsa Guardar.')}catch(e){toast('No se pudo importar: '+(e&&e.message||e));if(b){b.disabled=false;b.textContent='Importar equipo'}}}
 
 /* MI PC */
-let pcq='';
-R.pc=()=>{const list=S.pc.filter(s=>!pcq||toId(s.species+s.nick+s.item+s.moves.join('')).includes(toId(pcq)));
- return `<div class="row" style="margin-bottom:6px"><h1 class="sp">Mi PC</h1><button class="pri" data-act="pc-add">Guardar sets</button></div><p class="muted" style="margin-top:0">Tu caja de Pokémon sueltos: sets que te gustan, versiones para probar, lo que te pasan tus amigos.</p>
- ${S.pc.length?`<input data-pcq placeholder="Buscar por Pokémon, objeto o movimiento" value="${esc(pcq)}" style="max-width:420px;margin-bottom:16px">`:''}
- ${!S.pc.length?'<div class="card empty"><p>Pega uno o varios sets en formato Showdown, o envía los de un equipo desde Equipos.</p><button class="pri" data-act="pc-add">Guardar sets</button></div>':
- `<div class="grid">${list.map(s=>`<div>${setCard(s)}<div class="row" style="margin-top:6px"><button class="sm ghost" data-pccopy="${esc(s.id)}">Copiar</button><button class="sm ghost" data-pcadd="${esc(s.id)}">Añadir a equipo</button><span class="sp"></span><button class="sm ghost" data-pcdel="${esc(s.id)}">Borrar</button></div></div>`).join('')}</div>`}`};
+let pcq='',pcSel=null,pcPage=0;
+R.pc=()=>{const list=S.pc.filter(x=>!pcq||toId(x.species+x.nick+x.item+x.moves.join('')).includes(toId(pcq)));const per=30;const pages=Math.max(1,Math.ceil(list.length/per));pcPage=Math.max(0,Math.min(pcPage,pages-1));const cur=list.slice(pcPage*per,pcPage*per+per);
+ const sel=list.find(x=>x.id===pcSel)||cur[0]||null;pcSel=sel?sel.id:null;const M=sel&&megaOf(sel);const S0=sel&&(M||sp(sel.species));const st=S0?statCalc(S0.bs,sel.evs,sel.nature):null;
+ return `<div class="pcbox"><div class="pc-izq"><span class="pc-etq">MI PC</span>
+ <div class="pc-retrato">${sel?sprite(M?M.name:sel.species,'ani'):''}</div>
+ ${sel?`<div class="pc-dato"><b>${esc(sel.nick||sel.species)}</b>${M?'<em class="mega-tag pc-mega">Mega</em>':''}</div>${sel.nick?`<div class="pc-especie">${esc(sel.species)}</div>`:''}<div class="pc-tipos">${S0?S0.types.map(tyChip).join(' '):''}</div>
+ <dl class="pc-datos"><dt>Objeto</dt><dd>${esc(sel.item||'—')}</dd><dt>Habilidad</dt><dd>${esc(sel.ability||'—')}</dd><dt>Naturaleza</dt><dd>${esc(sel.nature)}</dd><dt>Puntos</dt><dd>${STATS.filter(k=>+sel.evs[k]).map(k=>sel.evs[k]+' '+SN[k]).join(' / ')||'—'}</dd>${st?`<dt>Stats</dt><dd>${st.join(' / ')}</dd>`:''}<dt>Ataques</dt><dd>${sel.moves.map(m=>esc((mv(m)||{}).name||m)).join(', ')||'—'}</dd></dl>
+ <div class="pc-botones"><button class="sm" data-pccopy="${esc(sel.id)}">Copiar</button><button class="sm" data-pcadd="${esc(sel.id)}">A un equipo</button><button class="sm" data-pcdel="${esc(sel.id)}">Soltar</button></div>`:`<p class="pc-vacio">${S.pc.length?'Nada coincide con la búsqueda.':'Tu PC está vacío. Guarda sets para verlos aquí.'}</p>`}
+ <input data-pcq class="pc-buscar" placeholder="Buscar en el PC" value="${esc(pcq)}"></div>
+ <div class="pc-der"><div class="pc-cab"><h3>MI PC</h3><button class="pc-btn" data-act="pc-add">Guardar sets</button></div>
+ <div class="pc-nombre"><button data-pcpage="-1" ${pcPage?'':'disabled'} aria-label="Caja anterior">◀</button><span>CAJA ${pcPage+1}</span><button data-pcpage="1" ${pcPage<pages-1?'':'disabled'} aria-label="Caja siguiente">▶</button></div>
+ <div class="pc-fondo">${cur.map(x=>{const m=megaOf(x);return `<button class="pc-op${x.id===pcSel?' actual':''}" data-pcsel="${esc(x.id)}" title="${esc(x.nick||x.species)}">${sprite(m?m.name:x.species,'png','pc-icono')}</button>`}).join('')}${Array.from({length:Math.max(0,per-cur.length)},()=>'<span class="pc-op hueco"></span>').join('')}</div></div></div>`};
 R.pcAfter=()=>{const q=$('[data-pcq]');if(q)q.oninput=()=>{pcq=q.value;clearTimeout(q.t);q.t=setTimeout(()=>{render();const n=$('[data-pcq]');n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)}};
 
 /* SESIONES */
@@ -719,6 +784,9 @@ function prepSheet(){const list=filtered(F);const opp=agg(list,m=>m.oppTeam||[])
  return `PREPARACIÓN · Burned\n${list.length} partidas · ${pct(w,list.length)}% de victorias\n\nLeads:\n${leads.slice(0,5).map(l=>`- ${l.k}: ${pct(l.w,l.n)}% (${l.w}-${l.n-l.w})`).join('\n')}\n\nAmenazas (peor % primero):\n${opp.slice(0,8).map(o=>`- ${o.k}: ${pct(o.w,o.n)}% en ${o.n} partidas`).join('\n')}\n\nNotas recientes:\n${list.filter(m=>m.notes).slice(-6).map(m=>`- ${m.date} vs ${m.opp||'?'}: ${m.notes}`).join('\n')}`}
 document.addEventListener('click',async e=>{const b=e.target.closest('button,[data-opp],[data-lead]');if(!b)return;const d=b.dataset;
  if(b.id==='ppgo'){ppImport();return}
+ if(d.slot!=null&&editTeam&&view==='equipos'){editTeam.active=+d.slot;refreshTeam();return}
+ if(d.pcsel){pcSel=d.pcsel;render();return}
+ if(d.pcpage){pcPage+=+d.pcpage;pcSel=null;render();return}
  if(d.livecalc){const r=liveRoom();const side=sideOf(r);const ss=teamSets(teamById(S.cfg.team)||S.teams[0]);let mine=null;if(r&&side)for(const pos in r.active)if(pos.startsWith(side)){mine=ss.find(x=>toId(r.active[pos]).startsWith(toId(x.species)));if(mine)break}ensureCalc();if(mine)C.a=fromSet(mine);C.d=assumeSet(d.livecalc);location.hash='calc';return}
  if(d.act==='sd-team'){const t=teamById($('#sdteam').value);if(!t)return;saveCfg({sdfmt:$('#sdfmt').value});const r=await DESK.sendTeam(t.name,exportTeam(teamSets(t)),$('#sdfmt').value);toast(r&&r.ok?'Equipo en Showdown, carpeta Burned':'No se pudo: '+(r&&r.motivo||'error'));return}
  if(d.act==='sd-reload'){DESK.reloadShowdown();return}
