@@ -470,13 +470,13 @@ function parseLog(txt,me){const L=String(txt).split('\n');const pl={};let side='
 let editTeam=null;
 /* PARTIDAS Y MATCHUPS DEL EQUIPO */
 function teamMatches(id){const ms=S.matches.filter(m=>m.team===id);const w=ms.filter(m=>m.result==='W').length;
- return `<div class="row" style="margin-bottom:12px">${ms.length?`<span class="disp" style="font-size:30px;color:var(--acc-ink)">${pct(w,ms.length)}%</span><span class="muted">${w}-${ms.length-w}</span>`:''}<span class="sp"></span><button data-act="import">Importar replay</button><button class="pri" data-act="new-match">Nueva partida</button></div>
+ return `<div class="row" style="margin-bottom:12px">${ms.length?`<span class="disp" style="font-size:30px;color:var(--acc-ink)">${pct(w,ms.length)}%</span><span class="muted">${w}-${ms.length-w}</span>`:''}<span class="sp"></span>${ms.length?'<button class="sm" data-act="rp-xlsx">Excel</button><button class="sm" data-act="rp-pdf">PDF</button>':''}<button data-act="import">Importar replay</button><button class="pri" data-act="new-match">Nueva partida</button></div>
  ${matchList(ms)||'<div class="card empty"><p>Aún no hay partidas con este equipo. Las que juegues en la pestaña Jugar con él se guardan aquí solas.</p></div>'}`}
 const MU_STATES=['','lead','back'];
 function muGet(id){const t=teamById(id);if(!t)return null;t.matchups=t.matchups||[];return t}
 let muTimer=null;function muSave(id,rerender){const t=teamById(id);if(!t)return;clearTimeout(muTimer);muTimer=setTimeout(()=>{save('teams',t);gAutoPush(id)},rerender?0:600);if(rerender)render()}
 function matchupsView(id){const t=muGet(id);if(!t)return '';const mine=teamSets(t);const cur=t.matchups.find(m=>m.id===editTeam.mu)||null;
- const list=`<div class="mulist">${t.matchups.map(m=>{const rs=parseTeam(m.text||'');return `<button class="mucard${cur&&cur.id===m.id?' on':''}" data-mu="${esc(m.id)}"><b>${esc(m.name||'Rival')}</b><span class="mons">${rs.map(x=>sprite(x.species,'png','mini-spr')).join('')}</span><span class="tiny muted">${m.plans.length>1?'Plan A y B':'Plan A'}</span></button>`}).join('')}<button class="mucard new" data-act="mu-new"><b>+ Nuevo matchup</b><span class="tiny muted">Pokepaste o equipo pegado</span></button>${t.matchups.length?`<button class="mucard new" data-act="mu-pdf"><b>Exportar PDF</b><span class="tiny muted">Todos los matchups</span></button>`:''}</div>`;
+ const list=`<div class="mulist">${t.matchups.map(m=>{const rs=parseTeam(m.text||'');return `<button class="mucard${cur&&cur.id===m.id?' on':''}" data-mu="${esc(m.id)}"><b>${esc(m.name||'Rival')}</b><span class="mons">${rs.map(x=>sprite(x.species,'png','mini-spr')).join('')}</span><span class="tiny muted">${m.plans.length>1?'Plan A y B':'Plan A'}</span></button>`}).join('')}<button class="mucard new" data-act="mu-new"><b>+ Nuevo matchup</b><span class="tiny muted">Pokepaste o equipo pegado</span></button>${t.matchups.length?`<div class="mucard new muexp"><b>Exportar todos</b><span class="row" style="gap:6px"><button class="sm" data-act="mu-pdf">PDF</button><button class="sm" data-act="mu-xlsx">Excel</button></span></div>`:''}</div>`;
  if(!cur)return list+(t.matchups.length?'<p class="muted">Elige un matchup para ver tu plan.</p>':'');
  if(cur.notes){const p0=cur.plans[0];p0.notes=(p0.notes?p0.notes+'\n\n':'')+cur.notes;cur.notes='';save('teams',t)}
  const rs=parseTeam(cur.text||'');
@@ -809,6 +809,80 @@ async function pdfMatchups(t){if(!t)return;const mus=(t.matchups||[]).filter(m=>
    doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...ink);const ls=doc.splitTextToSize(pl.notes||'',wPl-16);const max=Math.floor((rowH-20-64)/10.5);ls.slice(0,max).forEach((l,n)=>doc.text(l,x0+8,y+76+n*10.5));if(ls.length>max){doc.setTextColor(...mute);doc.text('…',x0+wPl-12,y+rowH-18)}});
   y+=rowH}
  await savePDF(doc,`matchups-${toId(t.name)||'equipo'}.pdf`)}
+let xjs=null;function loadXLSX(){if(xjs)return xjs;xjs=new Promise((res,rej)=>{const s=document.createElement('script');s.src='vendor/exceljs.min.js';s.onload=()=>res(window.ExcelJS);s.onerror=()=>{xjs=null;rej()};document.head.appendChild(s)});return xjs}
+async function saveXLSX(wb,name){try{const buf=await wb.xlsx.writeBuffer();if(DESK){if(await DESK.saveFile(name,new Uint8Array(buf)))toast('Excel guardado');return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf]));a.download=name;a.click()}catch(e){toast('No se pudo guardar el Excel')}}
+const XC={band:'FF3A0F0B',acc:'FFFF6224',soft:'FFFBF3EF',line:'FFEAD8D0',ink:'FF2A1210',mute:'FF7A5D57',win:'FF127048',loss:'FFC3261F',winbg:'FFE3F4EA',lossbg:'FFFBE3E1'};
+function xlKit(wb,ws){const ids={};const k={
+ async pic(name,col,row,sz){const d=await sprData(name);if(!d)return;if(!ids[name])ids[name]=wb.addImage({base64:d,extension:'png'});ws.addImage(ids[name],{tl:{col:col+.08,row:row+.04},ext:{width:sz||40,height:sz||40},editAs:'oneCell'})},
+ fill(c,argb){c.fill={type:'pattern',pattern:'solid',fgColor:{argb}}},
+ border(c){const b={style:'thin',color:{argb:XC.line}};c.border={top:b,left:b,bottom:b,right:b}},
+ title(text,sub,cols){ws.mergeCells(1,1,1,cols);const c=ws.getCell(1,1);c.value='Burned · '+text;c.font={bold:true,size:16,color:{argb:'FFFFFFFF'}};k.fill(c,XC.band);c.alignment={vertical:'middle',indent:1};ws.getRow(1).height=30;
+  ws.mergeCells(2,1,2,cols);const d=ws.getCell(2,1);d.value=sub;d.font={size:10,color:{argb:'FFF0C9BD'}};k.fill(d,XC.band);d.alignment={indent:1};ws.getRow(2).height=18},
+ head(row,vals){vals.forEach((v,i)=>{if(v==null)return;const c=ws.getCell(row,i+1);c.value=v;c.font={bold:true,size:10,color:{argb:'FFFFFFFF'}};k.fill(c,XC.acc);c.alignment={horizontal:'center',vertical:'middle',wrapText:true};k.border(c)});ws.getRow(row).height=22}};return k}
+async function xlsxMatchups(t){if(!t)return;const mus=(t.matchups||[]).filter(m=>(m.text||'').trim());if(!mus.length)return toast('No hay matchups con equipo rival');let X;try{X=await loadXLSX()}catch{return toast('No se pudo cargar el generador de Excel')}
+ const wb=new X.Workbook();wb.creator='Burned';const ws=wb.addWorksheet('Matchups',{views:[{state:'frozen',ySplit:4}],pageSetup:{orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});const k=xlKit(wb,ws);const mine=teamSets(t);const shown=x=>(megaOf(x)||{}).name||x.species;
+ // A rival | B-G rival team | H plan | I-J delante | K-L detrás | M notas
+ ws.columns=[{width:22},...Array(6).fill({width:8}),{width:8},{width:8},{width:8},{width:8},{width:8},{width:60}];
+ k.title('Matchups · '+t.name,'Exportado el '+today()+' · '+mus.length+' matchups',13);
+ ws.getRow(3).height=46;ws.getCell(3,1).value='Tu equipo';ws.getCell(3,1).font={bold:true,color:{argb:XC.ink}};ws.getCell(3,1).alignment={vertical:'middle',indent:1};for(let i=0;i<mine.length;i++)await k.pic(shown(mine[i]),1+i,2,40);
+ ws.getCell(3,8).value=mine.map(x=>x.species).join(' · ');ws.mergeCells(3,8,3,13);ws.getCell(3,8).font={size:9,color:{argb:XC.mute}};ws.getCell(3,8).alignment={vertical:'middle',wrapText:true};
+ k.head(4,['Rival','Equipo rival',null,null,null,null,null,'Plan','Delante',null,'Detrás',null,'Notas del plan']);ws.mergeCells(4,2,4,7);ws.mergeCells(4,9,4,10);ws.mergeCells(4,11,4,12);
+ let r=5;for(const m of mus){const plans=(m.plans||[]).length?m.plans:[{lead:[],back:[],notes:''}];const rs=parseTeam(m.text).slice(0,6);const r0=r;
+  for(let pi=0;pi<plans.length;pi++){const pl=plans[pi];const row=ws.getRow(r);const nl=String(pl.notes||'').split('\n').reduce((a,l)=>a+Math.max(1,Math.ceil(l.length/85)),0);row.height=Math.max(46,nl*13+8);
+   const pc=ws.getCell(r,8);pc.value='Plan '+'AB'[pi];pc.font={bold:true,color:{argb:XC.acc}};pc.alignment={horizontal:'center',vertical:'middle'};
+   for(let n=0;n<2;n++){const a=mine[(pl.lead||[])[n]];if(a){await k.pic(shown(a),8+n,r-1,40);ws.getCell(r,9+n).note=a.species}const b=mine[(pl.back||[])[n]];if(b){await k.pic(shown(b),10+n,r-1,40);ws.getCell(r,11+n).note=b.species}}
+   const nc=ws.getCell(r,13);nc.value=pl.notes||'';nc.alignment={wrapText:true,vertical:'top'};nc.font={size:10,color:{argb:XC.ink}};
+   for(let c=1;c<=13;c++){const cc=ws.getCell(r,c);k.border(cc);if(c<=7)k.fill(cc,XC.soft)}r++}
+  if(r-1>r0){ws.mergeCells(r0,1,r-1,1);for(let c=2;c<=7;c++)ws.mergeCells(r0,c,r-1,c)}
+  const nm=ws.getCell(r0,1);nm.value=(m.name||'Rival')+(m.paste?'\n'+m.paste:'');nm.font={bold:true,color:{argb:XC.ink}};nm.alignment={vertical:'middle',wrapText:true,indent:1};if(m.paste)ws.getCell(r0,1).value={richText:[{text:m.name||'Rival',font:{bold:true,color:{argb:XC.ink}}},{text:'\n'+m.paste,font:{size:8,color:{argb:XC.mute},underline:true}}]};
+  for(let i=0;i<rs.length;i++){await k.pic(shown(rs[i]),1+i,r0-1,40);ws.getCell(r0,2+i).note=rs[i].species+(rs[i].item?' @ '+rs[i].item:'')}
+  r++}
+ await saveXLSX(wb,`matchups-${toId(t.name)||'equipo'}.xlsx`)}
+function rpStats(ms){const w=ms.filter(m=>m.result==='W').length;const lead=agg(ms,m=>m.leads&&m.leads.length===2?m.leads.slice().sort().join(' + '):null).sort((a,b)=>b.n-a.n);const brought=agg(ms,m=>[...(m.leads||[]),...(m.back||[])]).sort((a,b)=>b.n-a.n);
+ const opp=agg(ms,m=>m.oppTeam||[]).sort((a,b)=>b.n-a.n);const oppLead=agg(ms,m=>m.oppLeads&&m.oppLeads.length===2?m.oppLeads.slice().sort().join(' + '):null).sort((a,b)=>b.n-a.n);
+ const sets=[...new Set(ms.filter(m=>m.setId).map(m=>m.setId))].map(id=>{const g=ms.filter(m=>m.setId===id);const gw=g.filter(m=>m.result==='W').length;return gw>g.length-gw?'W':'L'});return {n:ms.length,w,lead,brought,opp,oppLead,bo3:sets.length,bo3w:sets.filter(x=>x==='W').length}}
+async function xlsxReplays(t){if(!t)return;const ms=S.matches.filter(m=>m.team===t.id).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.ts||0)-(b.ts||0));if(!ms.length)return toast('No hay partidas con este equipo');let X;try{X=await loadXLSX()}catch{return toast('No se pudo cargar el generador de Excel')}
+ const wb=new X.Workbook();wb.creator='Burned';const ws=wb.addWorksheet('Partidas',{views:[{state:'frozen',ySplit:3}],pageSetup:{orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});const k=xlKit(wb,ws);
+ // A fecha B res C rival D set/partida E elo F-G mis leads H-I detrás J-O equipo rival P-Q leads rival R replay S notas
+ ws.columns=[{width:11},{width:6},{width:18},{width:9},{width:7},...Array(4).fill({width:7.5}),...Array(6).fill({width:7.5}),{width:7.5},{width:7.5},{width:14},{width:44}];
+ const st=rpStats(ms);k.title('Partidas · '+t.name,`${st.n} partidas · ${st.w}-${st.n-st.w} · ${pct(st.w,st.n)}% de victorias${st.bo3?` · Bo3 ${st.bo3w}-${st.bo3-st.bo3w}`:''} · exportado el ${today()}`,19);
+ k.head(3,['Fecha','Res.','Rival','Partida','Elo','Tus leads',null,'Detrás',null,'Equipo rival',null,null,null,null,null,'Leads rival',null,'Replay','Notas']);ws.mergeCells(3,6,3,7);ws.mergeCells(3,8,3,9);ws.mergeCells(3,10,3,15);ws.mergeCells(3,16,3,17);
+ let r=4;for(const m of ms){const row=ws.getRow(r);row.height=40;const W=m.result==='W';
+  const vals=[m.date||'',W?'V':'D',m.opp||'',m.setId?('Bo3 · G'+(m.game||1)):(m.game?'G'+m.game:'Bo1'),+m.elo||''];vals.forEach((v,i)=>{const c=ws.getCell(r,i+1);c.value=v;c.alignment={vertical:'middle',horizontal:i===2?'left':'center',wrapText:true}});
+  const rc=ws.getCell(r,2);rc.font={bold:true,color:{argb:W?XC.win:XC.loss}};k.fill(rc,W?XC.winbg:XC.lossbg);
+  const put=async(arr,c0,max)=>{for(let i=0;i<Math.min(max,(arr||[]).length);i++){await k.pic(arr[i],c0-1+i,r-1,36);ws.getCell(r,c0+i).note=arr[i]}};
+  await put(m.leads,6,2);await put(m.back,8,2);await put(m.oppTeam,10,6);await put(m.oppLeads,16,2);
+  const rp=ws.getCell(r,18);if(m.replay){rp.value={text:'Ver replay',hyperlink:m.replay};rp.font={color:{argb:'FF2563EB'},underline:true}}else rp.value='';rp.alignment={vertical:'middle',horizontal:'center'};
+  const nc=ws.getCell(r,19);nc.value=m.notes||'';nc.alignment={wrapText:true,vertical:'middle'};nc.font={size:9};
+  for(let c=1;c<=19;c++)k.border(ws.getCell(r,c));if(r%2)for(let c=1;c<=19;c++)if(c!==2)k.fill(ws.getCell(r,c),XC.soft);r++}
+ // estadísticas
+ const ws2=wb.addWorksheet('Estadísticas');const k2=xlKit(wb,ws2);ws2.columns=[{width:30},{width:10},{width:10},{width:10},{width:4},{width:30},{width:10},{width:10},{width:10}];
+ k2.title('Estadísticas · '+t.name,`${st.n} partidas · ${pct(st.w,st.n)}% de victorias`,9);
+ const table=(row,col,title,list,lim)=>{const hs=[title,'Partidas','V-D','% vic.'];hs.forEach((h,i)=>{const c=ws2.getCell(row,col+i);c.value=h;c.font={bold:true,color:{argb:'FFFFFFFF'}};k2.fill(c,XC.acc);k2.border(c)});
+  list.slice(0,lim).forEach((e,j)=>{const rr=row+1+j;[e.k,e.n,`${e.w}-${e.n-e.w}`,e.w/e.n].forEach((v,i)=>{const c=ws2.getCell(rr,col+i);c.value=v;k2.border(c);if(i===3){c.numFmt='0%';c.font={bold:true,color:{argb:e.w/e.n>=.5?XC.win:XC.loss}}}})});return row+2+Math.min(lim,list.length)};
+ let y1=table(4,1,'Tus leads',st.lead,12);y1=table(y1+1,1,'Tus Pokémon (llevados)',st.brought,12);
+ let y2=table(4,6,'Pokémon rivales',st.opp,20);y2=table(y2+1,6,'Leads rivales',st.oppLead,12);
+ await saveXLSX(wb,`partidas-${toId(t.name)||'equipo'}.xlsx`)}
+async function pdfReplays(t){if(!t)return;const ms=S.matches.filter(m=>m.team===t.id).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.ts||0)-(b.ts||0));if(!ms.length)return toast('No hay partidas con este equipo');let J;try{J=await loadPDF()}catch{return toast('No se pudo cargar el generador de PDF')}
+ const doc=new J({unit:'pt',format:'a4'});const k=pdfKit(doc);const st=rpStats(ms);const e=ms.filter(m=>+m.elo);
+ const names=new Set();ms.forEach(m=>[...(m.leads||[]),...(m.back||[]),...(m.oppTeam||[])].forEach(n=>names.add(n)));const img={};await Promise.all([...names].map(async n=>{img[n]=await sprData(n)}));
+ const spr=(n,x,y,sz)=>{if(img[n]){try{doc.addImage(img[n],'PNG',x,y,sz,sz)}catch{}}else{const S0=sp(n);doc.setFillColor(S0&&TC[S0.types[0]]||'#c8b4ac');doc.circle(x+sz/2,y+sz/2,sz/4,'F')}};
+ k.head('Partidas · '+t.name,today());
+ k.kpis([[pct(st.w,st.n)+'%',`victorias (${st.w}-${st.n-st.w})`],[st.bo3?`${st.bo3w}-${st.bo3-st.bo3w}`:'-','sets Bo3'],[st.n,'partidas'],[e.length?e[e.length-1].elo:'-','Elo actual']]);
+ k.h('Tus leads');st.lead.slice(0,6).forEach(l=>k.bar(l.k,l.w/l.n,`${pct(l.w,l.n)}%  ${l.w}-${l.n-l.w}`));if(!st.lead.length)k.p('Sin leads anotados.');
+ k.h('Tus Pokémon');st.brought.slice(0,6).forEach(l=>k.bar(l.k,l.w/l.n,`${pct(l.w,l.n)}%  ${l.n} partidas`));
+ k.h('Rivales más vistos');st.opp.slice(0,8).forEach(o=>k.bar(o.k,o.w/o.n,`${pct(o.w,o.n)}%  ${o.w}-${o.n-o.w}`,o.w/o.n<.5?[195,38,31]:[18,112,72]));
+ k.h('Leads rivales');st.oppLead.slice(0,6).forEach(o=>k.bar(o.k,o.w/o.n,`${pct(o.w,o.n)}%  ${o.w}-${o.n-o.w}`,[255,98,36]));if(!st.oppLead.length)k.p('Sin leads rivales anotados.');
+ k.h('Partidas');const M=k.M;
+ for(const m of ms.slice().reverse()){const nl=m.notes?doc.splitTextToSize(m.notes,k.W-2*M-12).slice(0,3):[];k.need(52+nl.length*11);let y=k.y;const W=m.result==='W';
+  doc.setFillColor(...(W?[227,244,234]:[251,227,225]));doc.roundedRect(M,y-10,26,16,3,3,'F');doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...(W?[18,112,72]:[195,38,31]));doc.text(W?'V':'D',M+13,y+1,{align:'center'});
+  doc.setTextColor(42,18,16);doc.text('vs '+(m.opp||'?'),M+34,y+1);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(122,93,87);doc.text([m.date,m.setId?'Bo3 G'+(m.game||1):'',+m.elo?'Elo '+m.elo:''].filter(Boolean).join(' · '),M+34,y+12);
+  (m.leads||[]).forEach((n,i)=>spr(n,M+170+i*28,y-12,28));(m.back||[]).forEach((n,i)=>spr(n,M+232+i*28,y-12,28));doc.setDrawColor(234,216,208);doc.line(M+292,y-10,M+292,y+14);
+  (m.oppTeam||[]).slice(0,6).forEach((n,i)=>spr(n,M+300+i*30,y-12,28));
+  doc.setFontSize(6.5);doc.text('TUS LEADS',M+170,y+22);doc.text('DETRÁS',M+232,y+22);doc.text('RIVAL',M+300,y+22);
+  y+=32;if(nl.length){doc.setFontSize(8.5);doc.setTextColor(60,40,36);nl.forEach((l,i)=>doc.text(l,M+34,y+i*11));y+=nl.length*11}
+  doc.setDrawColor(234,216,208);doc.line(M,y,k.W-M,y);k.y=y+16}
+ await savePDF(doc,`partidas-${toId(t.name)||'equipo'}.pdf`)}
 async function pdfPrep(){let J;try{J=await loadPDF()}catch{toast('No se pudo cargar el generador de PDF');return}const doc=new J({unit:'pt',format:'a4'});const k=pdfKit(doc);
  const list=filtered(F);const w=list.filter(m=>m.result==='W').length,n=list.length;const sh=x=>{const l=list.filter(m=>m.sheet===x);return l.length?pct(l.filter(m=>m.result==='W').length,l.length)+'%':'-'};const e=list.filter(m=>+m.elo);
  const fl=[F.session&&'Sesión: '+(S.sessions.find(s=>s.id===F.session)||{}).name,F.team&&'Equipo: '+(teamById(F.team)||{}).name,F.sheet&&F.sheet,F.opp&&'Rival lleva '+F.opp,F.lead&&'Lead '+F.lead].filter(Boolean).join(' · ')||'Todas las partidas';
@@ -1056,6 +1130,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  else if(d.oadd){O.rivals=(O.rivals.trim()+'\n\n'+d.oadd).trim();render()}
  else if(a==='adopt-orph'){const id=editTeam&&editTeam.id;if(!id)return;const os=S.matches.filter(m=>!teamById(m.team));for(const m of os){m.team=id;await save('matches',m)}toast(os.length+' partidas movidas a '+editTeam.name)}
  else if(a==='mu-pdf'){pdfMatchups(teamById(editTeam&&editTeam.id))}
+ else if(a==='mu-xlsx'){xlsxMatchups(teamById(editTeam&&editTeam.id))}
+ else if(a==='rp-xlsx'){xlsxReplays(teamById(editTeam&&editTeam.id))}
+ else if(a==='rp-pdf'){pdfReplays(teamById(editTeam&&editTeam.id))}
  else if(a==='pdf-prep'){pdfPrep()}else if(a==='pdf-team'){pdfTeam(editTeam)}
  else if(a==='swap'){[C.a,C.d]=[C.d,C.a];srcOf('a');[CT.a,CT.d]=[CT.d,CT.a];render()}
  else if(a==='publish')publish();else if(a==='unpublish'){try{await db.doc('squad/'+uid).delete()}catch{}}
