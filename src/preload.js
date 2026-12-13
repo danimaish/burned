@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('burnedDesktop', {
   saveFile: (name, bytes) => ipcRenderer.invoke('file:save', name, bytes),
   sendTeam: (name, paste, format) => ipcRenderer.invoke('sd:team', name, paste, format),
   reloadShowdown: () => ipcRenderer.invoke('sd:reload'),
+  diag: (msg) => ipcRenderer.invoke('diag:log', msg),
   saveReplay: (roomId) => ipcRenderer.invoke('sd:savereplay', roomId),
   showdownUser: () => ipcRenderer.invoke('sd:user'),
   version: () => ipcRenderer.invoke('app:version'),

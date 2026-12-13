@@ -17,7 +17,13 @@ let store = null;
 let showdownContents = null;
 
 const send = (ch, payload) => { if (win && !win.isDestroyed()) win.webContents.send(ch, payload); };
+const LOG = [];
+function dlog(msg) {
+  const line = new Date().toISOString().slice(11, 19) + ' ' + String(msg).slice(0, 300);
+  LOG.push(line); if (LOG.length > 400) LOG.shift();
+}
 const tracker = new sd.Tracker({
+  log: dlog,
   onUser: (user) => send('sd:user', user),
   onLines: (p) => send('sd:lines', p),
   onFinished: (p) => send('sd:finished', p),
@@ -114,8 +120,9 @@ app.whenReady().then(() => {
   });
   ipcMain.handle('sd:savereplay', async (_e, roomId) => {
     if (!showdownContents || !/^battle-[a-z0-9-]+$/i.test(String(roomId))) return false;
-    try { return await showdownContents.executeJavaScript(sd.saveReplayScript(roomId)); } catch { return false; }
+    try { const ok = await showdownContents.executeJavaScript(sd.saveReplayScript(roomId)); dlog(`savereplay ${roomId}: ${ok}`); return ok; } catch (e) { dlog('savereplay falló: ' + e.message); return false; }
   });
+  ipcMain.handle('diag:log', (_e, msg) => { if (msg) dlog('[app] ' + msg); return LOG.slice(); });
   ipcMain.handle('sd:reload', () => { if (showdownContents) showdownContents.loadURL(sd.SHOWDOWN_URL); });
   ipcMain.handle('sd:user', () => tracker.user);
   ipcMain.handle('app:version', () => app.getVersion());

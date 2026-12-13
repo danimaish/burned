@@ -19,7 +19,8 @@ function splitFrame(payload) {
 
 /** Estado del puente, independiente de Electron para poder probarlo. */
 class Tracker {
-  constructor({ onUser = () => {}, onLines = () => {}, onFinished = () => {}, onReplay = () => {}, finishDelay = 4000 } = {}) {
+  constructor({ onUser = () => {}, onLines = () => {}, onFinished = () => {}, onReplay = () => {}, log = () => {}, finishDelay = 4000 } = {}) {
+    this.log = log;
     this.onUser = onUser;
     this.onReplay = onReplay;
     this.onLines = onLines;
@@ -35,7 +36,7 @@ class Tracker {
 
   message(msg) {
     const rp = String(msg).match(/replay\.pokemonshowdown\.com\/([a-z0-9]+-[a-z0-9-]+)/i);
-    if (rp) this.onReplay({ id: rp[1].toLowerCase() });
+    if (rp) { this.log(`enlace de replay: ${rp[1]}`); this.onReplay({ id: rp[1].toLowerCase() }); }
     let lines = String(msg).split('\n');
     let roomId = '';
     if (lines[0].startsWith('>')) {
@@ -50,6 +51,7 @@ class Tracker {
         const named = parts[3] === '1';
         const user = named ? name : '';
         if (user !== this.user) {
+          this.log(`usuario: ${user || '(sin nombre)'}`);
           this.user = user;
           this.onUser(user);
         }
@@ -60,6 +62,7 @@ class Tracker {
     const fresh = [];
     for (const line of lines) {
       if (line.startsWith('|init|battle')) {
+        this.log(`sala abierta: ${roomId}`);
         room = { lines: [], finished: false, timer: null };
         this.rooms.set(roomId, room);
         continue;
@@ -75,6 +78,7 @@ class Tracker {
       fresh.push(line);
       if (!room.finished && (line.startsWith('|win|') || line === '|tie' || line.startsWith('|tie|'))) {
         room.finished = true;
+        this.log(`fin de partida en ${roomId}: ${line}`);
         // El Elo llega unos segundos después del |win|: se espera antes de cerrar la partida.
         room.timer = setTimeout(() => this.finish(roomId, room), this.finishDelay);
       }
@@ -86,6 +90,7 @@ class Tracker {
     if (room.sent) return;
     room.sent = true;
     room.timer = null;
+    this.log(`partida enviada a Burned: ${roomId} (${room.lines.length} líneas, usuario ${this.user || '?'})`);
     this.onFinished({ roomId, user: this.user, log: room.lines.join('\n') });
   }
 }
@@ -94,13 +99,28 @@ class Tracker {
 async function attach(contents, tracker) {
   try {
     if (!contents.getURL()) await contents.loadURL('about:blank');
-    contents.debugger.attach('1.3');
-    await contents.debugger.sendCommand('Network.enable');
+    let frames = 0;
+    const listen = async () => {
+      if (contents.isDestroyed()) return;
+      if (!contents.debugger.isAttached()) contents.debugger.attach('1.3');
+      await contents.debugger.sendCommand('Network.enable');
+      tracker.log('escuchando Showdown');
+    };
     contents.debugger.on('message', (_e, method, params) => {
-      if (method === 'Network.webSocketFrameReceived') tracker.frame(params?.response?.payloadData ?? '');
+      if (method === 'Network.webSocketCreated') tracker.log(`websocket: ${params?.url || ''}`);
+      if (method === 'Network.webSocketFrameReceived') {
+        if (++frames % 500 === 1) tracker.log(`frames recibidos: ${frames}`);
+        tracker.frame(params?.response?.payloadData ?? '');
+      }
     });
+    // Si el depurador se suelta (recarga, cambio de proceso…), se vuelve a enganchar.
+    contents.debugger.on('detach', (_e, reason) => {
+      tracker.log(`depurador suelto (${reason}), reenganchando`);
+      setTimeout(() => listen().catch((e) => tracker.log('no se pudo reenganchar: ' + e.message)), 1000);
+    });
+    await listen();
   } catch (e) {
-    console.error('No se pudo escuchar Showdown:', e);
+    tracker.log('No se pudo escuchar Showdown: ' + (e && e.message || e));
   }
   await contents.loadURL(SHOWDOWN_URL).catch(() => {});
 }

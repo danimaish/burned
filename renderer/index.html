@@ -109,7 +109,7 @@ body:has(#play:not(.off)){overflow:hidden}
 #play.off{position:fixed;left:-20000px;top:0;width:1200px;height:800px}
 #sdview{width:100%;height:100%;border:0;border-radius:12px;overflow:hidden;background:#fff}
 #live{overflow:auto}
-.playteam{flex:none;display:flex;gap:6px;align-items:center;font-size:12px;color:#f3cfc4;white-space:nowrap}.playteam[hidden]{display:none}.playteam span{flex:none}.playteam select{width:auto;min-width:0;padding:4px 8px;border-radius:8px;font-size:13px;font-weight:700;max-width:220px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25)}.playteam option{color:#000;background:#fff}
+.playteam{flex:none;display:flex;gap:6px;align-items:center;font-size:12px;color:#f3cfc4;white-space:nowrap}.playteam[hidden]{display:none}.playteam span{flex:none}.playteam select{width:auto;min-width:0;padding:4px 8px;border-radius:8px;font-size:13px;font-weight:700;max-width:220px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25)}.playteam option{color:#000;background:#fff}.diagbtn{padding:2px 8px;border-radius:999px;font-size:12px;background:transparent;color:#f3cfc4;border:1px solid rgba(255,255,255,.25)}
 .orph{display:flex;gap:8px;align-items:center;margin-bottom:10px}
 .tb-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .tb-name{flex:1 1 240px;max-width:420px;font:700 22px "Chakra Petch",sans-serif;background:transparent;border-color:transparent}.tb-name:hover,.tb-name:focus{border-color:var(--line);background:var(--panel)}
@@ -202,7 +202,7 @@ button.pc-op:hover{background:#ffffff80;border-color:#262b45}.pc-op.actual{borde
  <div class="bar">
   <a class="brand" href="#panel"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#ff8550" stroke-width="3"/><path d="M20 7c2 5 8 8 8 15a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5-1-5 0-9 1-12z" fill="#ff6224"/><path d="M20 21c2 2 3.5 3.5 3.5 5.5a3.5 3.5 0 0 1-7 0c0-2 2-3.5 3.5-5.5z" fill="#ffd0b8"/></svg>Burned</a>
   <nav class="tabs" id="tabs"></nav>
-  <label class="playteam" id="playteam" hidden><span>Jugando con</span><select id="playsel"></select></label><button class="acct" id="acct" type="button" data-act="acct" hidden>Iniciar sesión</button><span class="sync" id="sync"><i></i><span>Solo en este navegador</span></span>
+  <label class="playteam" id="playteam" hidden><span>Jugando con</span><select id="playsel"></select><button type="button" class="diagbtn" data-act="diag" title="Diagnóstico de la conexión con Showdown">?</button></label><button class="acct" id="acct" type="button" data-act="acct" hidden>Iniciar sesión</button><span class="sync" id="sync"><i></i><span>Solo en este navegador</span></span>
  </div>
 </header>
 <section id="play" class="off"></section>
@@ -942,10 +942,13 @@ function sdLines({roomId,lines}){let r=SD.rooms.get(roomId);if(!r){r={id:roomId,
 function placeInSet(r,tier){if(/bo3|best.?of/i.test(tier)){const prev=S.matches.filter(m=>m.setId&&m.opp===r.opp&&m.format===tier).sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
   if(prev&&Math.abs((r.played||Date.now())-(prev.played||prev.ts||0))<3600e3){const g=S.matches.filter(m=>m.setId===prev.setId);const w=g.filter(m=>m.result==='W').length;if(w<2&&g.length-w<2&&g.length<3){r.setId=prev.setId;r.game=g.length+1}}
   if(!r.setId){r.setId=rid();r.game=1}}else{r.game=0;r.setId=''}}
-async function sdFinished({roomId,log,user}){const me=user||SD.user;if(!me||demo)return;if(S.matches.some(m=>m.room===roomId))return;
- const tier=(String(log).match(/\|tier\|([^\n]*)/)||[])[1]||'';if(!/vgc|doubles|champions|bss/i.test(tier))return;
- const r=parseLog(log,me);if(r.error)return;const pt=playTeam();if(pt)r.team=pt.id;r.room=roomId;r.format=tier;r.replay='';r.played=Date.now();placeInSet(r,tier);
- await save('matches',r);toast(`Partida registrada: ${r.result==='W'?'victoria':'derrota'} contra ${r.opp}${pt?' · '+pt.name:''}`);drawLive();autoReplay(roomId,r.id)}
+const dg=m=>{try{DESK&&DESK.diag&&DESK.diag(m)}catch{}};
+async function sdFinished(p){try{await sdFinished0(p)}catch(e){dg('error al registrar: '+(e&&e.stack||e));toast('No se pudo registrar la partida: '+(e&&e.message||e))}}
+async function sdFinished0({roomId,log,user}){const me=user||SD.user||S.cfg.showdown||'';dg(`recibida ${roomId}, usuario ${me||'?'}`);if(demo)return;if(S.matches.some(m=>m.room===roomId)){dg('ya estaba guardada');return}
+ const tier=(String(log).match(/\|tier\|([^\n]*)/)||[])[1]||'';if(!/vgc|doubles|champions|bss/i.test(tier)){dg('formato ignorado: '+tier);return}
+ if(!me){dg('sin usuario de Showdown');toast('Partida no registrada: entra en Showdown con tu usuario');return}
+ const r=parseLog(log,me);if(r.error){dg('parseLog: '+r.error);toast('Partida no registrada: '+r.error);return}const pt=playTeam();if(pt)r.team=pt.id;r.room=roomId;r.format=tier;r.replay='';r.played=Date.now();placeInSet(r,tier);
+ await save('matches',r);dg('guardada '+r.id+' en '+(pt?pt.name:'sin equipo'));toast(`Partida registrada: ${r.result==='W'?'victoria':'derrota'} contra ${r.opp}${pt?' · '+pt.name:''}`);drawLive();autoReplay(roomId,r.id)}
 /* Replays: al acabar se pide a Showdown que la suba; cuando llega el enlace se descarga y los datos salen de la replay */
 const RP={};
 function autoReplay(roomId,id){if(!DESK||!DESK.saveReplay||S.cfg.autoReplay===false)return;const base=String(roomId).replace(/^battle-/,'').toLowerCase();RP[base]=id;
@@ -953,7 +956,7 @@ function autoReplay(roomId,id){if(!DESK||!DESK.saveReplay||S.cfg.autoReplay===fa
 async function replayFound(id,guess){id=String(id).toLowerCase();const base=Object.keys(RP).find(b=>id===b||id.startsWith(b+'-'));if(!base)return;const mid=RP[base];delete RP[base];
  const m=S.matches.find(x=>x.id===mid);if(!m)return;const url='https://replay.pokemonshowdown.com/'+id;let log='';
  for(let k=0;k<3&&!log;k++){try{log=await DESK.replay(url)}catch{await new Promise(r=>setTimeout(r,2500))}}
- if(!log){if(!guess)toast('Showdown subió la replay pero no se pudo descargar');return}
+ if(!log){dg('no se pudo descargar '+url);if(!guess){m.replay=url;await save('matches',m);toast('Replay guardada (los datos se quedan los del directo)')}return}
  const p=parseLog(log,S.cfg.showdown||SD.user);if(!p.error){const keep={id:m.id,team:m.team,setId:m.setId,game:m.game,ts:m.ts,room:m.room,format:m.format||p.format,session:m.session,date:m.date,elo:m.elo||p.elo,notes:m.notes||p.notes};Object.assign(m,p,keep)}
  m.replay=url;m.fromReplay=true;await save('matches',m);toast('Replay guardada en la partida contra '+(m.opp||'el rival'))}
 async function addReplayLink(url,me,teamId){const u=String(url).trim().replace(/\.(log|json)$/,'').replace(/[?#].*$/,'');if(S.matches.some(m=>m.replay===u))throw new Error('Esa replay ya está guardada');
@@ -1174,6 +1177,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  else if(a==='o-apply'){const r=O.res;const t=Object.assign({},teamById(O.team));const ss=teamSets(t);ss[O.mon]=Object.assign({},ss[O.mon],{evs:r.best.evs,nature:r.best.nat});t.text=exportTeam(ss);await save('teams',t);toast('Equipo actualizado')}
  else if(d.oadd){O.rivals=(O.rivals.trim()+'\n\n'+d.oadd).trim();render()}
  else if(a==='adopt-orph'){const id=editTeam&&editTeam.id;if(!id)return;const os=S.matches.filter(m=>!teamById(m.team));for(const m of os){m.team=id;await save('matches',m)}toast(os.length+' partidas movidas a '+editTeam.name)}
+ else if(a==='diag'){const L=await DESK.diag('');const txt=`Burned ${await DESK.version()} · usuario ${SD.user||'?'}\n`+L.join('\n');simpleDlg(`<h2 style="margin:0">Diagnóstico de Showdown</h2><p class="small" style="margin:0">Si una partida no se registra, copia esto y pásamelo.</p><textarea readonly rows="14" style="font-family:monospace;font-size:12px">${esc(txt)}</textarea>`,()=>copy(txt),'Copiar')}
  else if(a==='mu-pdf'){pdfMatchups(teamById(editTeam&&editTeam.id))}
  else if(a==='mu-xlsx'){xlsxMatchups(teamById(editTeam&&editTeam.id))}
  else if(a==='rp-xlsx'){xlsxReplays(teamById(editTeam&&editTeam.id))}
