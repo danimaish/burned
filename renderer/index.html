@@ -377,7 +377,7 @@ R.panel=()=>{const list=filtered(F);const all=S.matches;
  <label>Rival lleva<select data-f="opp">${opts([...new Set(all.flatMap(m=>m.oppTeam||[]))].sort().map(x=>[x,x]),F.opp,'Cualquiera')}</select></label></div>`;
  if(!all.length)return `<div class="hero"><div><div class="lbl">Tu ladder de VGC, en un vistazo</div><h1>Aún no hay partidas</h1></div></div>
  <div class="card empty"><h2>Empieza por aquí</h2><p>Guarda tu equipo, registra partidas a mano o pegando el log de una replay de Showdown, y el panel calcula tus leads, tus peores emparejamientos y tu Elo.</p>
- <div class="row" style="justify-content:center"><button class="pri" data-act="new-match">Registrar partida</button><button data-act="import">Importar replay</button><a href="#equipos"><button>Añadir equipo</button></a><button class="ghost" data-act="demo-on">Ver con datos de ejemplo</button></div></div>`;
+ <div class="row" style="justify-content:center"><button class="pri" data-act="new-match">Registrar partida</button><button data-act="import">Añadir replay</button><a href="#equipos"><button>Añadir equipo</button></a><button class="ghost" data-act="demo-on">Ver con datos de ejemplo</button></div></div>`;
  const w=list.filter(m=>m.result==='W').length,n=list.length;const sh=k=>{const l=list.filter(m=>m.sheet===k);const ww=l.filter(m=>m.result==='W').length;return l.length?pct(ww,l.length)+'%':'–'};
  let streak=0,st='';for(let i=list.length-1;i>=0;i--){if(!st)st=list[i].result;if(list[i].result===st)streak++;else break}
  const elos=list.filter(m=>+m.elo>0);const lastElo=elos.length?elos[elos.length-1].elo:'–';const peak=elos.length?Math.max(...elos.map(m=>+m.elo)):'–';
@@ -418,7 +418,7 @@ function matchList(src){const ms=src.slice().sort((a,b)=>(b.date||'').localeComp
  <div class="flex2"><div><div class="tiny muted">Tus leads${m.back&&m.back.length?' · atrás':''}</div><div class="mons">${(m.leads||[]).map(monChip).join('')}${m.back&&m.back.length?'<span class="muted">·</span>'+m.back.map(monChip).join(''):''}</div></div>
  <div><div class="tiny muted">Rival ${esc(m.opp||'')}</div><div class="mons">${(m.oppTeam||[]).map(monChip).join('')}</div></div></div>${m.notes?`<div class="small" style="white-space:pre-wrap">${esc(m.notes)}</div>`:''}</div>`;
  return !ms.length?'':groups.map(g=>g.length>1||g[0].setId&&g[0].game?`<div class="setbox"><div class="sethead">Bo3 contra ${esc(g[0].opp||'rival')} <span class="badge ${g.filter(m=>m.result==='W').length>g.length/2?'W':'L'}">${g.filter(m=>m.result==='W').length}-${g.filter(m=>m.result!=='W').length}</span></div><div class="list">${g.sort((a,b)=>a.game-b.game).map(row).join('')}</div></div>`:`<div class="setbox list">${row(g[0])}</div>`).join('')}
-R.partidas=()=>{const hoy=S.matches.filter(m=>m.date===today());const w=hoy.filter(m=>m.result==='W').length;return `<div class="row" style="margin-bottom:16px"><h1 class="sp">Partidas recientes</h1>${hoy.length?`<span class="disp" style="font-size:26px;color:var(--acc-ink)">${w}-${hoy.length-w}</span>`:''}<button data-act="import">Importar replay</button><button class="pri" data-act="new-match">Nueva partida</button></div><p class="note" style="margin:-8px 0 14px">Solo las partidas de hoy. Todas las demás están en cada equipo, pestaña Partidas.</p>${matchList(hoy)||'<div class="card empty"><p>Hoy todavía no has jugado.</p></div>'}`};
+R.partidas=()=>{const hoy=S.matches.filter(m=>m.date===today());const w=hoy.filter(m=>m.result==='W').length;return `<div class="row" style="margin-bottom:16px"><h1 class="sp">Partidas recientes</h1>${hoy.length?`<span class="disp" style="font-size:26px;color:var(--acc-ink)">${w}-${hoy.length-w}</span>`:''}<button data-act="import">Añadir replay</button><button class="pri" data-act="new-match">Nueva partida</button></div><p class="note" style="margin:-8px 0 14px">Solo las partidas de hoy. Todas las demás están en cada equipo, pestaña Partidas.</p>${matchList(hoy)||'<div class="card empty"><p>Hoy todavía no has jugado.</p></div>'}`};
 
 function matchForm(m){m=m||{date:today(),result:'W',sheet:S.cfg.sheet||'OTS',team:(editTeam&&editTeam.id)||S.cfg.team||(S.teams[0]||{}).id||'',leads:[],back:[],oppTeam:[],oppLeads:[],session:S.cfg.activeSession||'',game:0};
  const t=teamById(m.team);const mine=teamSets(t).map(s=>s.species);const mineO=mine.map(x=>[x,x]);
@@ -446,12 +446,16 @@ function matchForm(m){m=m||{date:today(),result:'W',sheet:S.cfg.sheet||'OTS',tea
  if(!$('#dlg').open)$('#dlg').showModal()}
 function collect(v,m){const norm=x=>{const s=sp(x);return s?s.name:String(x||'').trim()};return {date:v.date,result:v.result,sheet:v.sheet,game:+v.game,team:v.team,session:m.session||'',elo:+v.elo||0,leads:[v.l1,v.l2].filter(Boolean),back:[v.b1,v.b2].filter(Boolean),opp:v.opp.trim(),replay:v.replay.trim(),oppTeam:[0,1,2,3,4,5].map(i=>norm(v['o'+i])).filter(Boolean),oppLeads:[v.ol1,v.ol2].map(norm).filter(Boolean),notes:v.notes,mega:m.mega||''}}
 
-function importForm(){$('#dlg').innerHTML=`<form class="dlg" id="imf"><div class="row"><h2 class="sp" style="margin:0">Importar replay</h2><button type="button" class="ghost sm" data-close>Cerrar</button></div>
- <p class="small" style="margin:0">${DESK?'Pega el enlace de la replay y la descargamos nosotros. También vale pegar el log.':''}</p><p class="small" style="margin:0;${DESK?'display:none':''}">Abre la replay en Showdown, añade <b>.log</b> al final del enlace (por ejemplo <code>…/gen9championsvgc2026regmd-123456.log</code>), copia todo el texto y pégalo aquí. Sacamos tus leads, a quién llevaste, el equipo rival, la Mega, el resultado, el Elo y si fue OTS.</p>
- <div class="fg"><label>Tu usuario de Showdown<input name="me" value="${esc(S.cfg.showdown||SD.user||'')}" autocomplete="off"></label><label>Enlace de la replay (opcional)<input name="url" placeholder="https://replay.pokemonshowdown.com/…"></label></div>
- <label>Log de la partida<textarea name="log" placeholder="|j|☆usuario&#10;|player|p1|…"></textarea></label>
- <p class="warn" id="imerr" style="margin:0"></p><div class="row end"><button type="button" class="ghost" data-close>Cancelar</button><button class="pri">Revisar y guardar</button></div></form>`;
- const f=$('#imf');f.onsubmit=async e=>{e.preventDefault();if(DESK&&!f.log.value.trim()&&f.url.value.trim()){try{f.log.value=await DESK.replay(f.url.value.trim())}catch(err){$('#imerr').textContent='No se pudo descargar la replay: '+(err&&err.message||err);return}}const r=parseLog(f.log.value,f.me.value.trim());if(r.error){$('#imerr').textContent=r.error;return}saveCfg({showdown:f.me.value.trim()});r.replay=f.url.value.trim().replace(/\.log$/,'');matchForm(r)};
+function importForm(){const me0=S.cfg.showdown||SD.user||'';const tid=view==='equipos'&&editTeam&&editTeam.id?editTeam.id:'';
+ $('#dlg').innerHTML=`<form class="dlg" id="imf"><div class="row"><h2 class="sp" style="margin:0">Añadir replay</h2><button type="button" class="ghost sm" data-close>Cerrar</button></div>
+ <p class="small" style="margin:0">Pega el enlace (o varios, uno por línea). Todo lo demás sale de la replay: resultado, leads, a quién llevaste, equipo rival, Mega, Elo y fecha.</p>
+ <label>Enlaces de replay<textarea name="urls" rows="3" placeholder="https://replay.pokemonshowdown.com/gen9championsvgc2026regmd-…" required></textarea></label>
+ <div class="fg"><label>Equipo<select name="team">${opts(S.teams.map(t=>[t.id,t.name]),tid||(playTeam()||{}).id||'','Detectar solo')}</select></label><label style="${me0?'display:none':''}">Tu usuario de Showdown<input name="me" value="${esc(me0)}" autocomplete="off"></label></div>
+ <p class="warn" id="imerr" style="margin:0;white-space:pre-wrap"></p><div class="row end"><button type="button" class="ghost" data-close>Cancelar</button><button class="pri">Guardar</button></div></form>`;
+ const f=$('#imf');f.onsubmit=async e=>{e.preventDefault();const urls=f.urls.value.split(/\s+/).filter(x=>/replay\.pokemonshowdown\.com\//.test(x));const me=f.me.value.trim();if(!urls.length){$('#imerr').textContent='Pega al menos un enlace de replay.pokemonshowdown.com';return}if(!me){f.me.parentElement.style.display='';$('#imerr').textContent='Pon tu usuario de Showdown para saber cuál de los dos jugadores eres.';return}
+  saveCfg({showdown:me});const btn=f.querySelector('.pri');btn.disabled=true;btn.textContent='Descargando…';let ok=0;const errs=[];
+  for(const u of urls){try{await addReplayLink(u,me,f.team.value);ok++}catch(err){errs.push(u.replace(/^https?:\/\//,'')+': '+(err&&err.message||err))}}
+  btn.disabled=false;btn.textContent='Guardar';if(ok)toast(ok===1?'Replay guardada':ok+' replays guardadas');if(errs.length){$('#imerr').textContent=errs.join('\n');if(!f.me.value)f.me.parentElement.style.display=''}else $('#dlg').close();render()};
  $('#dlg').showModal()}
 function parseLog(txt,me){const L=String(txt).split('\n');const pl={};let side='',win='',turn=0,elo=0,ots=false,tier='';const team={p1:[],p2:[]},leads={p1:[],p2:[]},brought={p1:new Set(),p2:new Set()},mega={p1:'',p2:''};
  const spName=d=>{const s=d.split(',')[0].trim();const x=sp(s);return x?(x.base&&/-Mega/.test(x.name)?x.base:x.name):s.replace(/-\*$/,'')};
@@ -470,7 +474,7 @@ function parseLog(txt,me){const L=String(txt).split('\n');const pl={};let side='
 let editTeam=null;
 /* PARTIDAS Y MATCHUPS DEL EQUIPO */
 function teamMatches(id){const ms=S.matches.filter(m=>m.team===id);const w=ms.filter(m=>m.result==='W').length;
- return `<div class="row" style="margin-bottom:12px">${ms.length?`<span class="disp" style="font-size:30px;color:var(--acc-ink)">${pct(w,ms.length)}%</span><span class="muted">${w}-${ms.length-w}</span>`:''}<span class="sp"></span>${ms.length?'<button class="sm" data-act="rp-xlsx">Excel</button><button class="sm" data-act="rp-pdf">PDF</button>':''}<button data-act="import">Importar replay</button><button class="pri" data-act="new-match">Nueva partida</button></div>
+ return `<div class="row" style="margin-bottom:12px">${ms.length?`<span class="disp" style="font-size:30px;color:var(--acc-ink)">${pct(w,ms.length)}%</span><span class="muted">${w}-${ms.length-w}</span>`:''}<span class="sp"></span>${ms.length?'<button class="sm" data-act="rp-xlsx">Excel</button><button class="sm" data-act="rp-pdf">PDF</button>':''}<button data-act="import">Añadir replay</button><button class="pri" data-act="new-match">Nueva partida</button></div>
  ${matchList(ms)||'<div class="card empty"><p>Aún no hay partidas con este equipo. Las que juegues en la pestaña Jugar con él se guardan aquí solas.</p></div>'}`}
 const MU_STATES=['','lead','back'];
 function muGet(id){const t=teamById(id);if(!t)return null;t.matchups=t.matchups||[];return t}
@@ -935,13 +939,27 @@ function sdLines({roomId,lines}){let r=SD.rooms.get(roomId);if(!r){r={id:roomId,
   else if(t==='tier')r.tier=p[2]||'';else if(t==='win'||t==='tie')r.done=true}
  if(SD.rooms.size>8){const old=[...SD.rooms.values()].sort((a,b)=>a.t-b.t)[0];SD.rooms.delete(old.id)}
  drawLive()}
+function placeInSet(r,tier){if(/bo3|best.?of/i.test(tier)){const prev=S.matches.filter(m=>m.setId&&m.opp===r.opp&&m.format===tier).sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
+  if(prev&&Math.abs((r.played||Date.now())-(prev.played||prev.ts||0))<3600e3){const g=S.matches.filter(m=>m.setId===prev.setId);const w=g.filter(m=>m.result==='W').length;if(w<2&&g.length-w<2&&g.length<3){r.setId=prev.setId;r.game=g.length+1}}
+  if(!r.setId){r.setId=rid();r.game=1}}else{r.game=0;r.setId=''}}
 async function sdFinished({roomId,log,user}){const me=user||SD.user;if(!me||demo)return;if(S.matches.some(m=>m.room===roomId))return;
  const tier=(String(log).match(/\|tier\|([^\n]*)/)||[])[1]||'';if(!/vgc|doubles|champions|bss/i.test(tier))return;
- const r=parseLog(log,me);if(r.error)return;const pt=playTeam();if(pt)r.team=pt.id;r.room=roomId;r.format=tier;r.replay='';
- if(/bo3|best.?of/i.test(tier)){const prev=S.matches.filter(m=>m.setId&&m.opp===r.opp&&m.format===tier).sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
-  if(prev&&Date.now()-(prev.ts||0)<3600e3){const g=S.matches.filter(m=>m.setId===prev.setId);const w=g.filter(m=>m.result==='W').length;if(w<2&&g.length-w<2&&g.length<3){r.setId=prev.setId;r.game=g.length+1}}
-  if(!r.setId){r.setId=rid();r.game=1}}else{r.game=0;r.setId=''}
- await save('matches',r);toast(`Partida registrada: ${r.result==='W'?'victoria':'derrota'} contra ${r.opp}${pt?' · '+pt.name:''}`);drawLive()}
+ const r=parseLog(log,me);if(r.error)return;const pt=playTeam();if(pt)r.team=pt.id;r.room=roomId;r.format=tier;r.replay='';r.played=Date.now();placeInSet(r,tier);
+ await save('matches',r);toast(`Partida registrada: ${r.result==='W'?'victoria':'derrota'} contra ${r.opp}${pt?' · '+pt.name:''}`);drawLive();autoReplay(roomId,r.id)}
+/* Replays: al acabar se pide a Showdown que la suba; cuando llega el enlace se descarga y los datos salen de la replay */
+const RP={};
+function autoReplay(roomId,id){if(!DESK||!DESK.saveReplay||S.cfg.autoReplay===false)return;const base=String(roomId).replace(/^battle-/,'').toLowerCase();RP[base]=id;
+ DESK.saveReplay(roomId).catch(()=>{});setTimeout(()=>{if(RP[base])replayFound(base,true)},15000)}
+async function replayFound(id,guess){id=String(id).toLowerCase();const base=Object.keys(RP).find(b=>id===b||id.startsWith(b+'-'));if(!base)return;const mid=RP[base];delete RP[base];
+ const m=S.matches.find(x=>x.id===mid);if(!m)return;const url='https://replay.pokemonshowdown.com/'+id;let log='';
+ for(let k=0;k<3&&!log;k++){try{log=await DESK.replay(url)}catch{await new Promise(r=>setTimeout(r,2500))}}
+ if(!log){if(!guess)toast('Showdown subió la replay pero no se pudo descargar');return}
+ const p=parseLog(log,S.cfg.showdown||SD.user);if(!p.error){const keep={id:m.id,team:m.team,setId:m.setId,game:m.game,ts:m.ts,room:m.room,format:m.format||p.format,session:m.session,date:m.date,elo:m.elo||p.elo,notes:m.notes||p.notes};Object.assign(m,p,keep)}
+ m.replay=url;m.fromReplay=true;await save('matches',m);toast('Replay guardada en la partida contra '+(m.opp||'el rival'))}
+async function addReplayLink(url,me,teamId){const u=String(url).trim().replace(/\.(log|json)$/,'').replace(/[?#].*$/,'');if(S.matches.some(m=>m.replay===u))throw new Error('Esa replay ya está guardada');
+ const log=await DESK.replay(u);const r=parseLog(log,me);if(r.error)throw new Error(r.error);const tier=(String(log).match(/\|tier\|([^\n]*)/)||[])[1]||'';
+ const date=(String(log).match(/\|t:\|(\d+)/)||[])[1];if(date){const d=new Date(+date*1000);r.played=+date*1000;r.date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+ if(teamId&&teamById(teamId))r.team=teamId;r.format=tier;r.replay=u;r.fromReplay=true;placeInSet(r,tier);await save('matches',r);return r}
 function drawLive(){const box=$('#livetop');if(!box)return;const r=liveRoom();const me=SD.user;const side=sideOf(r);const opp=side==='p2'?'p1':'p2';
  const todayM=S.matches.filter(m=>m.date===today());const w=todayM.filter(m=>m.result==='W').length;
  const oppTeam=r?r.team[opp]:[];const act=r?Object.entries(r.active).filter(([k])=>k.startsWith(opp)).map(([,v])=>toId(v)):[];
@@ -955,7 +973,7 @@ function drawPlayTeam(){const w=$('#playteam');if(!w)return;w.hidden=!(DESK&&vie
 function drawTools(){const box=$('#livetools');if(!box)return;box.innerHTML=`<div class="tiny muted">Llevar un equipo a Showdown</div><select id="sdteam">${opts(S.teams.map(t=>[t.id,t.name]),S.cfg.team||'')}</select><select id="sdfmt">${opts([['gen9championsvgc2026regmd','VGC 2026 Reg M-D'],['gen9championsvgc2026regmdbo3','VGC 2026 Reg M-D (Bo3)']],S.cfg.sdfmt||'gen9championsvgc2026regmd')}</select><button class="pri" data-act="sd-team" ${S.teams.length?'':'disabled'}>Mandar a Showdown</button><p class="note" style="margin:0">Aparece en el Teambuilder de Showdown, en la carpeta Burned.</p><button class="ghost sm" data-act="sd-reload">Recargar Showdown</button>`}
 function deskInit(){const pl=$('#play');pl.innerHTML='<webview id="sdview" src="about:blank" partition="persist:showdown"></webview>';
  const fit=()=>document.documentElement.style.setProperty('--toph',$('.top').offsetHeight+'px');fit();addEventListener('resize',fit);
- DESK.onUser(u=>{SD.user=u||'';if(u&&u!==S.cfg.showdown)saveCfg({showdown:u});drawLive()});DESK.onLines(sdLines);DESK.onFinished(sdFinished);
+ DESK.onUser(u=>{SD.user=u||'';if(u&&u!==S.cfg.showdown)saveCfg({showdown:u});drawLive()});DESK.onLines(sdLines);DESK.onFinished(sdFinished);if(DESK.onReplay)DESK.onReplay(p=>replayFound(p.id));
  DESK.showdownUser().then(u=>{SD.user=u||'';drawLive()}).catch(()=>{});drawLive();drawTools()}
 async function ppImport(){const b=$('#ppgo');if(b){b.disabled=true;b.textContent='Importando…'}try{const j=await DESK.pokepaste($('#tpp').value);editTeam.text=String(j.paste||'').replace(/\r/g,'').trim();if(!String(editTeam.name||'').trim()&&j.title)editTeam.name=j.title;render();toast(parseTeam(editTeam.text).length+' Pokémon importados. Pulsa Guardar.')}catch(e){toast('No se pudo importar: '+(e&&e.message||e));if(b){b.disabled=false;b.textContent='Importar equipo'}}}
 

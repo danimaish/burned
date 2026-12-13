@@ -21,6 +21,7 @@ const tracker = new sd.Tracker({
   onUser: (user) => send('sd:user', user),
   onLines: (p) => send('sd:lines', p),
   onFinished: (p) => send('sd:finished', p),
+  onReplay: (p) => send('sd:replay', p),
 });
 
 /** Solo se pide texto a estas webs (Pokepaste y las replays de Showdown). */
@@ -110,6 +111,10 @@ app.whenReady().then(() => {
     if (!showdownContents) return { ok: false, motivo: 'Abre la pestaña Jugar primero.' };
     try { return await showdownContents.executeJavaScript(sd.teamScript(name, paste, format)); }
     catch (e) { return { ok: false, motivo: String(e && e.message || e) }; }
+  });
+  ipcMain.handle('sd:savereplay', async (_e, roomId) => {
+    if (!showdownContents || !/^battle-[a-z0-9-]+$/i.test(String(roomId))) return false;
+    try { return await showdownContents.executeJavaScript(sd.saveReplayScript(roomId)); } catch { return false; }
   });
   ipcMain.handle('sd:reload', () => { if (showdownContents) showdownContents.loadURL(sd.SHOWDOWN_URL); });
   ipcMain.handle('sd:user', () => tracker.user);

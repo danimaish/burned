@@ -2,7 +2,7 @@
 /**
  * Escucha lo que el servidor de Pokémon Showdown manda a la pestaña Jugar (el mismo protocolo
  * que guardan las replays) leyendo los frames del websocket con el depurador de Chromium.
- * No modifica la página ni manda nada al servidor por su cuenta.
+ * Lo único que manda por su cuenta es /savereplay al acabar una partida (para guardar la replay).
  */
 
 const SHOWDOWN_URL = 'https://play.pokemonshowdown.com/';
@@ -19,8 +19,9 @@ function splitFrame(payload) {
 
 /** Estado del puente, independiente de Electron para poder probarlo. */
 class Tracker {
-  constructor({ onUser = () => {}, onLines = () => {}, onFinished = () => {}, finishDelay = 4000 } = {}) {
+  constructor({ onUser = () => {}, onLines = () => {}, onFinished = () => {}, onReplay = () => {}, finishDelay = 4000 } = {}) {
     this.onUser = onUser;
+    this.onReplay = onReplay;
     this.onLines = onLines;
     this.onFinished = onFinished;
     this.finishDelay = finishDelay;
@@ -33,6 +34,8 @@ class Tracker {
   }
 
   message(msg) {
+    const rp = String(msg).match(/replay\.pokemonshowdown\.com\/([a-z0-9]+-[a-z0-9-]+)/i);
+    if (rp) this.onReplay({ id: rp[1].toLowerCase() });
     let lines = String(msg).split('\n');
     let roomId = '';
     if (lines[0].startsWith('>')) {
@@ -126,4 +129,16 @@ function teamScript(name, paste, format) {
   })()`;
 }
 
-module.exports = { SHOWDOWN_URL, splitFrame, Tracker, attach, teamScript };
+/** Pide al servidor que suba la replay de una sala de combate (como el botón «Upload and share replay»). */
+function saveReplayScript(roomId) {
+  return `(() => {
+    try {
+      const a = window.app;
+      if (!a || typeof a.send !== 'function') return false;
+      a.send('/savereplay', ${JSON.stringify(String(roomId))});
+      return true;
+    } catch (e) { return false; }
+  })()`;
+}
+
+module.exports = { SHOWDOWN_URL, splitFrame, Tracker, attach, teamScript, saveReplayScript };

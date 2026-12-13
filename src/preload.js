@@ -15,11 +15,13 @@ contextBridge.exposeInMainWorld('burnedDesktop', {
   saveFile: (name, bytes) => ipcRenderer.invoke('file:save', name, bytes),
   sendTeam: (name, paste, format) => ipcRenderer.invoke('sd:team', name, paste, format),
   reloadShowdown: () => ipcRenderer.invoke('sd:reload'),
+  saveReplay: (roomId) => ipcRenderer.invoke('sd:savereplay', roomId),
   showdownUser: () => ipcRenderer.invoke('sd:user'),
   version: () => ipcRenderer.invoke('app:version'),
   cloud: (op, args) => ipcRenderer.invoke('cloud:call', op, args),
   onUser: (cb) => on('sd:user', cb),
   onLines: (cb) => on('sd:lines', cb),
   onFinished: (cb) => on('sd:finished', cb),
+  onReplay: (cb) => on('sd:replay', cb),
   onCloudAuth: (cb) => on('cloud:auth', cb),
 });

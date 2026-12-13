@@ -32,3 +32,10 @@ test('ignores lines for rooms it never saw open', () => {
   t.frame('>battle-x\n|turn|3');
   assert.strictEqual(n, 0);
 });
+
+test('detecta el enlace de la replay subida', () => {
+  const got = [];
+  const t = new Tracker({ onReplay: (p) => got.push(p.id) });
+  t.frame('a["|popup||html|<p>Your replay has been uploaded! It\'s available at:</p><p><a href=\\"https://replay.pokemonshowdown.com/gen9championsvgc2026regmd-2345678-abcdefpw\\">link</a></p>"]');
+  assert.deepEqual(got, ['gen9championsvgc2026regmd-2345678-abcdefpw']);
+});
