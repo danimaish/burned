@@ -106,32 +106,10 @@ create policy "mis datos" on public.datos_usuario for all
 grant select, insert, update, delete on public.datos_usuario to authenticated;
 revoke all on public.datos_usuario from anon;
 
--- Nombres de usuario únicos (se rellenan al registrarse con data.username)
-create table if not exists public.perfiles (
-  user_id uuid primary key references auth.users(id) on delete cascade,
-  usuario text unique check (usuario is null or usuario ~ '^[a-z0-9_.-]{3,30}$'),
-  creado timestamptz not null default now()
-);
-alter table public.perfiles enable row level security;
-drop policy if exists "mi perfil" on public.perfiles;
-create policy "mi perfil" on public.perfiles for select using (user_id = (select auth.uid()));
-grant select on public.perfiles to authenticated;
-revoke all on public.perfiles from anon;
-
-create or replace function public.nuevo_usuario() returns trigger
-language plpgsql security definer set search_path = public as $$
-begin
-  insert into public.perfiles(user_id, usuario)
-  values (new.id, lower(nullif(trim(new.raw_user_meta_data->>'username'), '')));
-  return new;
-end $$;
-revoke execute on function public.nuevo_usuario() from anon, authenticated, public;
-
-drop trigger if exists burned_nuevo_usuario on auth.users;
-create trigger burned_nuevo_usuario after insert on auth.users
-  for each row execute function public.nuevo_usuario();
-
+-- Nombres de usuario: cada usuario es <nombre>@usuarios.burned.app en auth.users
+-- (requiere "Confirm email" desactivado en Authentication > Providers > Email)
 create or replace function public.usuario_libre(u text) returns boolean
 language sql security definer stable set search_path = public as
-$$ select lower(trim(u)) ~ '^[a-z0-9_.-]{3,30}$' and not exists(select 1 from public.perfiles where usuario = lower(trim(u))) $$;
+$$ select lower(trim(u)) ~ '^[a-z0-9_.-]{3,30}$' and not exists(select 1 from auth.users where email = lower(trim(u)) || '@usuarios.burned.app') $$;
+revoke execute on function public.usuario_libre(text) from public;
 grant execute on function public.usuario_libre(text) to anon, authenticated;

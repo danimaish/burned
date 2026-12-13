@@ -6,15 +6,19 @@ const crypto = require('crypto');
 const http = require('http');
 
 const USER_RE = /^[a-z0-9_.-]{3,30}$/;
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-function checkSignup({ usuario, email, clave }) {
+const USER_DOMAIN = 'usuarios.burned.app';
+function checkUser(usuario) {
   const u = String(usuario || '').trim().toLowerCase();
   if (!USER_RE.test(u)) throw new Error('El usuario debe tener de 3 a 30 caracteres: letras, números, punto, guion o guion bajo');
-  if (!EMAIL_RE.test(String(email || '').trim())) throw new Error('Ese email no parece válido');
+  return u;
+}
+function checkSignup({ usuario, clave }) {
+  const u = checkUser(usuario);
   const c = String(clave || '');
   if (c.length < 8 || !/[a-zA-Z]/.test(c) || !/\d/.test(c)) throw new Error('La contraseña necesita al menos 8 caracteres, con letras y números');
-  return { usuario: u, email: String(email).trim().toLowerCase(), clave: c };
+  return { usuario: u, clave: c };
 }
+const toEmail = (u) => checkUser(u) + '@' + USER_DOMAIN;
 const b64url = (b) => b.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 function loadConfig(dir) {
@@ -65,9 +69,9 @@ function createCloud({ config, sessionFile, fetchImpl = fetch, openExternal = nu
     if (/database error saving new user/i.test(m)) return 'Ese nombre de usuario ya está cogido';
     if (/token has expired or is invalid|otp.*(expired|invalid)/i.test(m)) return 'El código no es correcto o ha caducado';
     if (/for security purposes|rate limit/i.test(m)) return 'Espera un poco antes de volver a intentarlo';
-    if (/already registered|already been registered|already exists/i.test(m)) return 'Ya hay una cuenta con ese email';
+    if (/already registered|already been registered|already exists/i.test(m)) return 'Ese nombre de usuario ya está cogido';
     if (/password should be at least/i.test(m)) return 'La contraseña es demasiado corta (mínimo 6)';
-    if (/email not confirmed/i.test(m)) return 'Todavía no has confirmado tu correo';
+    if (/email not confirmed/i.test(m)) return 'Falta desactivar Confirm email en Supabase';
     if (/provider is not enabled|unsupported provider/i.test(m)) return 'El inicio con Google no está activado en Supabase';
     return m;
   }
@@ -137,39 +141,18 @@ function createCloud({ config, sessionFile, fetchImpl = fetch, openExternal = nu
 
   const q = encodeURIComponent;
   function account() { return session ? { user: session.user, anon: session.anon, name: session.name || '', email: session.email } : null; }
-  let pendingSignup = null;
   const ops = {
     account: async () => account(),
     available: async ({ usuario }) => anonFetch('/rest/v1/rpc/usuario_libre', { u: String(usuario || '') }),
     signup: async (args) => {
-      const { usuario, email, clave } = checkSignup(args);
+      const { usuario, clave } = checkSignup(args);
       if (!(await anonFetch('/rest/v1/rpc/usuario_libre', { u: usuario }))) throw new Error('Ese nombre de usuario ya está cogido');
-      const { verifier, challenge } = pkce();
-      const j = await authJson('POST', `signup?redirect_to=${encodeURIComponent(redirectFor('/confirmado'))}`, { email, password: clave, data: { username: usuario }, code_challenge: challenge, code_challenge_method: 's256' });
-      if (j.access_token) { setSession(j); return { done: true, account: account() }; }
-      pendingSignup = { email, verifier };
-      waitFor('/confirmado', 60).then((code) => exchange(code, verifier)).catch(() => {});
-      return { pending: true, email };
-    },
-    verify: async ({ email, codigo }) => {
-      setSession(await authJson('POST', 'verify', { type: 'signup', email: String(email || '').trim().toLowerCase(), token: String(codigo || '').trim() }));
-      pendingSignup = null; return account();
-    },
-    resend: async ({ email }) => { await authJson('POST', `resend?redirect_to=${encodeURIComponent(redirectFor('/confirmado'))}`, { type: 'signup', email: String(email || '').trim().toLowerCase() }); return true; },
-    login: async ({ usuario, clave }) => {
-      const u = String(usuario || '').trim();
-      if (u.includes('@')) setSession(await authJson('POST', 'token?grant_type=password', { email: u.toLowerCase(), password: String(clave || '') }));
-      else setSession(await anonFetch('/functions/v1/burned-login', { usuario: u.toLowerCase(), clave: String(clave || '') }));
+      const j = await authJson('POST', 'signup', { email: toEmail(usuario), password: clave, data: { username: usuario } });
+      if (!j.access_token) throw new Error('Falta desactivar Confirm email en Supabase');
+      setSession(j);
       return account();
     },
-    recover: async ({ email }) => { await authJson('POST', 'recover', { email: String(email || '').trim().toLowerCase() }); return true; },
-    reset: async ({ email, codigo, clave }) => {
-      const c = String(clave || '');
-      if (c.length < 8 || !/[a-zA-Z]/.test(c) || !/\d/.test(c)) throw new Error('La contraseña necesita al menos 8 caracteres, con letras y números');
-      setSession(await authJson('POST', 'verify', { type: 'recovery', email: String(email || '').trim().toLowerCase(), token: String(codigo || '').trim() }));
-      await authJson('PUT', 'user', { password: c }, session.access);
-      return account();
-    },
+    login: async ({ usuario, clave }) => { setSession(await authJson('POST', 'token?grant_type=password', { email: toEmail(usuario), password: String(clave || '') })); return account(); },
     google: async () => { await googleFlow(); return account(); },
     logout: async () => { try { if (session) await authJson('POST', 'logout', {}, session.access); } catch {} session = null; try { fs.unlinkSync(sessionFile); } catch {} return null; },
     pull: () => rest('GET', 'datos_usuario?select=tipo,contenido,actualizado'),
@@ -196,4 +179,4 @@ function createCloud({ config, sessionFile, fetchImpl = fetch, openExternal = nu
   };
 }
 
-module.exports = { loadConfig, createCloud, checkSignup };
+module.exports = { loadConfig, createCloud, checkSignup, toEmail };
