@@ -21,4 +21,5 @@ contextBridge.exposeInMainWorld('burnedDesktop', {
   onUser: (cb) => on('sd:user', cb),
   onLines: (cb) => on('sd:lines', cb),
   onFinished: (cb) => on('sd:finished', cb),
+  onCloudAuth: (cb) => on('cloud:auth', cb),
 });

@@ -59,11 +59,12 @@ test('solo acepta URLs de Supabase', () => {
   assert.deepEqual(loadConfig(dir), { url: 'https://abc.supabase.co', anon: 'k' });
 });
 
-test('usuario sin @ se convierte en email interno', () => {
-  const { toEmail, fromEmail } = require('../src/cloud');
-  assert.equal(toEmail('Dani_VGC'), 'dani_vgc@usuarios.burned.app');
-  assert.equal(fromEmail('dani_vgc@usuarios.burned.app'), 'dani_vgc');
-  assert.throws(() => toEmail('a'));
+test('valida el registro', () => {
+  const { checkSignup } = require('../src/cloud');
+  assert.deepEqual(checkSignup({ usuario: 'Dani_VGC', email: 'D@X.com', clave: 'abcd1234' }), { usuario: 'dani_vgc', email: 'd@x.com', clave: 'abcd1234' });
+  assert.throws(() => checkSignup({ usuario: 'a', email: 'd@x.com', clave: 'abcd1234' }));
+  assert.throws(() => checkSignup({ usuario: 'dani', email: 'nope', clave: 'abcd1234' }));
+  assert.throws(() => checkSignup({ usuario: 'dani', email: 'd@x.com', clave: 'abcdefgh' }));
 });
 
 test('login con Google usa PKCE y un callback local', async () => {
@@ -84,4 +85,27 @@ test('login con Google usa PKCE y un callback local', async () => {
   assert.ok(JSON.parse(tok.body).code_verifier.length >= 43);
   assert.equal(acc.anon, false);
   assert.equal(acc.email, 'dani@gmail.com');
+});
+
+test('registro pendiente: el enlace del correo inicia sesión solo', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'burned-'));
+  const calls = [];
+  const fetchImpl = async (url, opt) => {
+    calls.push({ url, body: opt.body });
+    const ok = (b) => ({ ok: true, status: 200, json: async () => b, text: async () => JSON.stringify(b) });
+    if (url.includes('usuario_libre')) return ok(true);
+    if (url.includes('/auth/v1/signup')) return ok({ id: 'nu', email: 'd@x.com' });
+    if (url.includes('grant_type=pkce')) return ok({ access_token: 'a', refresh_token: 'r', expires_in: 3600, user: { id: 'nu', email: 'd@x.com', user_metadata: { username: 'dani' } } });
+    return ok({});
+  };
+  let authed = null;
+  const c = createCloud({ config: { url: 'https://x.supabase.co', anon: 'anon' }, sessionFile: path.join(dir, 'nube.json'), fetchImpl, callbackPort: 53998, onAuth: (a) => { authed = a; } });
+  const r = await c.call('signup', { usuario: 'Dani', email: 'd@x.com', clave: 'abcd1234' });
+  assert.equal(r.pending, true);
+  const su = calls.find((x) => x.url.includes('/auth/v1/signup'));
+  assert.match(su.url, /redirect_to=http%3A%2F%2F127\.0\.0\.1%3A53998%2Fconfirmado/);
+  assert.equal(JSON.parse(su.body).data.username, 'dani');
+  await new Promise((res) => require('http').get('http://127.0.0.1:53998/confirmado?code=zz', (x) => { x.resume(); x.on('end', res); }));
+  for (let i = 0; i < 20 && !authed; i++) await new Promise((r2) => setTimeout(r2, 20));
+  assert.equal(authed && authed.name, 'dani');
 });

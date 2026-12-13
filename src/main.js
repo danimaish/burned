@@ -115,7 +115,7 @@ app.whenReady().then(() => {
   ipcMain.handle('sd:user', () => tracker.user);
   ipcMain.handle('app:version', () => app.getVersion());
   const cloudCfg = loadConfig(__dirname);
-  const cloud = cloudCfg ? createCloud({ config: cloudCfg, sessionFile: path.join(app.getPath('userData'), 'datos', 'nube.json'), openExternal: (u) => shell.openExternal(u) }) : null;
+  const cloud = cloudCfg ? createCloud({ config: cloudCfg, sessionFile: path.join(app.getPath('userData'), 'datos', 'nube.json'), openExternal: (u) => shell.openExternal(u), onAuth: (acc) => send('cloud:auth', acc) }) : null;
   ipcMain.handle('cloud:call', async (_e, op, args) => {
     if (!cloud) return { error: 'sin-config' };
     try { return { data: await cloud.call(op, args), me: cloud.me() }; }
