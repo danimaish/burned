@@ -5,6 +5,7 @@ const fs = require('fs');
 const { pathToFileURL } = require('url');
 const { createStore } = require('./store');
 const sd = require('./showdown');
+const { loadConfig, createCloud } = require('./cloud');
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } },
@@ -113,6 +114,13 @@ app.whenReady().then(() => {
   ipcMain.handle('sd:reload', () => { if (showdownContents) showdownContents.loadURL(sd.SHOWDOWN_URL); });
   ipcMain.handle('sd:user', () => tracker.user);
   ipcMain.handle('app:version', () => app.getVersion());
+  const cloudCfg = loadConfig(__dirname);
+  const cloud = cloudCfg ? createCloud({ config: cloudCfg, sessionFile: path.join(app.getPath('userData'), 'datos', 'nube.json') }) : null;
+  ipcMain.handle('cloud:call', async (_e, op, args) => {
+    if (!cloud) return { error: 'sin-config' };
+    try { return { data: await cloud.call(op, args), me: cloud.me() }; }
+    catch (e) { return { error: String(e && e.message || e) }; }
+  });
 
   if (process.platform === 'darwin') {
     Menu.setApplicationMenu(Menu.buildFromTemplate([

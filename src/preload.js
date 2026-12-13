@@ -17,6 +17,7 @@ contextBridge.exposeInMainWorld('burnedDesktop', {
   reloadShowdown: () => ipcRenderer.invoke('sd:reload'),
   showdownUser: () => ipcRenderer.invoke('sd:user'),
   version: () => ipcRenderer.invoke('app:version'),
+  cloud: (op, args) => ipcRenderer.invoke('cloud:call', op, args),
   onUser: (cb) => on('sd:user', cb),
   onLines: (cb) => on('sd:lines', cb),
   onFinished: (cb) => on('sd:finished', cb),
