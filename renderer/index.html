@@ -104,11 +104,13 @@ dialog::backdrop{background:#0009}
 .flex2{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 @media(max-width:760px){.flex2{grid-template-columns:minmax(0,1fr)}.brow{grid-template-columns:minmax(0,1fr) auto}.brow .track{grid-column:1/-1;order:3}}
 @media(max-width:600px){table{font-size:13px}.spgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.moves{grid-template-columns:1fr}}
-#play{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:8px;height:calc(100vh - var(--toph,100px));padding:8px}
+#play{display:block;height:calc(100vh - var(--toph,100px));padding:8px}
 body:has(#play:not(.off)){overflow:hidden}
 #play.off{position:fixed;left:-20000px;top:0;width:1200px;height:800px}
 #sdview{width:100%;height:100%;border:0;border-radius:12px;overflow:hidden;background:#fff}
 #live{overflow:auto}
+.playteam{flex:none;display:flex;gap:6px;align-items:center;font-size:12px;color:#f3cfc4;white-space:nowrap}.playteam[hidden]{display:none}.playteam span{flex:none}.playteam select{width:auto;min-width:0;padding:4px 8px;border-radius:8px;font-size:13px;font-weight:700;max-width:220px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25)}.playteam option{color:#000;background:#fff}
+.orph{display:flex;gap:8px;align-items:center;margin-bottom:10px}
 .tb-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .tb-name{flex:1 1 240px;max-width:420px;font:700 22px "Chakra Petch",sans-serif;background:transparent;border-color:transparent}.tb-name:hover,.tb-name:focus{border-color:var(--line);background:var(--panel)}
 .arena{position:relative;height:clamp(200px,24vw,290px);border-radius:16px;overflow:hidden;background:radial-gradient(70% 90% at 50% 120%,rgba(255,98,36,.2),transparent 60%),linear-gradient(180deg,#0e0e10,#141416 60%,#0b0b0c);border:1px solid #ffffff12;margin-bottom:12px}
@@ -200,7 +202,7 @@ button.pc-op:hover{background:#ffffff80;border-color:#262b45}.pc-op.actual{borde
  <div class="bar">
   <a class="brand" href="#panel"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#ff8550" stroke-width="3"/><path d="M20 7c2 5 8 8 8 15a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5-1-5 0-9 1-12z" fill="#ff6224"/><path d="M20 21c2 2 3.5 3.5 3.5 5.5a3.5 3.5 0 0 1-7 0c0-2 2-3.5 3.5-5.5z" fill="#ffd0b8"/></svg>Burned</a>
   <nav class="tabs" id="tabs"></nav>
-  <button class="acct" id="acct" type="button" data-act="acct" hidden>Iniciar sesión</button><span class="sync" id="sync"><i></i><span>Solo en este navegador</span></span>
+  <label class="playteam" id="playteam" hidden><span>Jugando con</span><select id="playsel"></select></label><button class="acct" id="acct" type="button" data-act="acct" hidden>Iniciar sesión</button><span class="sync" id="sync"><i></i><span>Solo en este navegador</span></span>
  </div>
 </header>
 <section id="play" class="off"></section>
@@ -362,7 +364,7 @@ let view='panel';const F={session:'',team:'',sheet:'',opp:'',lead:''};
 function render(){if(!D)return;const h=location.hash.slice(1);view=VIEWS.some(v=>v[0]===h)?h:(DESK?'jugar':'panel');
  $('#tabs').innerHTML=VIEWS.filter(([k])=>!HIDDEN_TABS.includes(k)).map(([k,l])=>k==='calc'?`<div class="tabdd"><a href="#calc" class="${view==='calc'||view==='multicalc'?'on':''}" aria-haspopup="true">${view==='multicalc'?'Multicalc':'Calculadora'} <span class="caret">▾</span></a><div class="ddmenu"><a href="#calc" class="${view==='calc'?'cur':''}">Calculadora 1v1</a><a href="#multicalc" class="${view==='multicalc'?'cur':''}">Multicalc 2v2</a></div></div>`:`<a href="#${k}" class="${k===view?'on':''}">${l}</a>`).join('');
  const banner=demo?`<div class="card row" style="margin-bottom:14px;border-color:var(--acc)"><b class="sp">Estás viendo datos de ejemplo. No se guarda nada.</b><button class="sm pri" data-act="demo-off">Volver a mis datos</button></div>`:'';
- if(DESK){$('#play').classList.toggle('off',view!=='jugar');$('#app').style.display=view==='jugar'?'none':'';if(view==='jugar'){drawLive();drawTools()}}
+ if(DESK){$('#play').classList.toggle('off',view!=='jugar');$('#app').style.display=view==='jugar'?'none':'';drawPlayTeam()}
  $('#app').innerHTML=banner+(R[view]?R[view]():'');if(R[view+'After'])R[view+'After']()}
 window.addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 const R={};
@@ -461,7 +463,7 @@ function parseLog(txt,me){const L=String(txt).split('\n');const pl={};let side='
  if(!pl.p1)return {error:'No parece un log de Showdown: falta la línea |player|.'};
  side=toId(pl.p1)===toId(me)?'p1':toId(pl.p2)===toId(me)?'p2':'';if(!side)return {error:`Tu usuario no aparece. Jugadores: ${pl.p1} y ${pl.p2||'?'}.`};
  const o=side==='p1'?'p2':'p1';const br=[...brought[side]];
- const tm=S.teams.find(t=>{const sp6=teamSets(t).map(s=>toId(s.species));return team[side].every(x=>sp6.includes(toId(x)))});
+ const base=n=>{const x=sp(n);return toId(x&&x.base?x.base:n)};const tm=S.teams.find(t=>{const sp6=teamSets(t).map(s=>base(s.species));return team[side].length&&team[side].every(x=>sp6.includes(base(x)))});
  return {date:today(),result:toId(win)===toId(me)?'W':'L',sheet:ots||/open team|bo3/i.test(tier)?'OTS':'CTS',team:tm?tm.id:S.cfg.team||'',leads:leads[side],back:br.filter(x=>!leads[side].includes(x)).slice(0,2),opp:pl[o],oppTeam:team[o].slice(0,6),oppLeads:leads[o],mega:mega[side],elo,session:S.cfg.activeSession||'',game:/bo3/i.test(tier)?1:0,notes:mega[o]?`El rival megaevolucionó a ${mega[o]}.`:''}}
 
 /* EQUIPOS */
@@ -544,8 +546,8 @@ function typeTable(sets){const mons=sets.map(s=>megaOf(s)||sp(s.species)).filter
  <div class="card"><h3>Cobertura ofensiva</h3><p class="small">Tus ataques golpean de forma supereficaz a <b>${hits.length} de 18</b> tipos.</p><div class="row">${hits.map(tyChip).join(' ')}</div>${miss.length?`<p class="small" style="margin-bottom:4px">Sin golpe supereficaz contra:</p><div class="row">${miss.map(tyChip).join(' ')}</div>`:''}</div>`}
 function teamEditor(){const t=editTeam;const tab=t.id?(t.tab||'equipo'):'equipo';
  const sub=t.id?`<div class="subtabs">${[['equipo','Equipo'],['partidas','Partidas ('+S.matches.filter(m=>m.team===t.id).length+')'],['matchups','Matchups ('+((teamById(t.id)||{}).matchups||[]).length+')']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-ttab="${k}">${l}</button>`).join('')}</div>`:'';
- const bar=`<div class="tb-bar"><button class="ghost sm" data-act="close-team">← Equipos</button><input id="tname" class="tb-name" value="${esc(t.name||'')}" placeholder="Nombre del equipo"><span class="sp"></span><button class="sm" data-act="copy-team">Exportar</button><button class="sm" data-act="pdf-team">PDF</button><button class="sm ghost" data-act="team-pc">Todo a Mi PC</button>${t.id?'<button class="sm" data-act="share-team">Compartir</button>':''}<button class="sm pri" data-act="save-team">Guardar</button></div>`;
- if(tab==='partidas')return bar+sub+teamMatches(t.id);if(tab==='matchups')return bar+sub+matchupsView(t.id);
+ const bar=`<div class="tb-bar"><button class="ghost sm" data-act="close-team">← Equipos</button><input id="tname" class="tb-name" value="${esc(t.name||'')}" placeholder="Nombre del equipo"><span class="sp"></span><button class="sm" data-act="copy-team">Exportar</button><button class="sm" data-act="pdf-team">PDF</button>${DESK&&t.id?'<button class="sm" data-act="sd-send" title="Lo deja en el Teambuilder de Showdown, carpeta Burned">A Showdown</button>':''}<button class="sm ghost" data-act="team-pc">Todo a Mi PC</button>${t.id?'<button class="sm" data-act="share-team">Compartir</button>':''}<button class="sm pri" data-act="save-team">Guardar</button></div>`;
+ if(tab==='partidas'){const orf=S.matches.filter(m=>!teamById(m.team)).length;return bar+sub+(orf?`<div class="card orph"><span class="sp small">Hay <b>${orf}</b> partida${orf>1?'s':''} sin equipo (de un equipo borrado o mal asignadas).</span><button class="sm pri" data-act="adopt-orph">Moverlas a este equipo</button></div>`:'')+teamMatches(t.id)}if(tab==='matchups')return bar+sub+matchupsView(t.id);
  return bar+sub+`<div id="tarena"></div><div id="tslots"></div>
  <div class="flex2" style="margin-bottom:16px"><div id="tdetail"></div>
  <div class="card" style="display:grid;gap:10px;align-content:start"><div style="display:grid;gap:6px"><label>Enlace de Pokepaste<input id="tpp" placeholder="https://pokepast.es/…" autocomplete="off" inputmode="url"></label><div class="row" id="tppbox"></div></div>
@@ -814,11 +816,11 @@ function sdLines({roomId,lines}){let r=SD.rooms.get(roomId);if(!r){r={id:roomId,
  drawLive()}
 async function sdFinished({roomId,log,user}){const me=user||SD.user;if(!me||demo)return;if(S.matches.some(m=>m.room===roomId))return;
  const tier=(String(log).match(/\|tier\|([^\n]*)/)||[])[1]||'';if(!/vgc|doubles|champions|bss/i.test(tier))return;
- const r=parseLog(log,me);if(r.error)return;r.room=roomId;r.format=tier;r.replay='';
+ const r=parseLog(log,me);if(r.error)return;const pt=playTeam();if(pt)r.team=pt.id;r.room=roomId;r.format=tier;r.replay='';
  if(/bo3|best.?of/i.test(tier)){const prev=S.matches.filter(m=>m.setId&&m.opp===r.opp&&m.format===tier).sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
   if(prev&&Date.now()-(prev.ts||0)<3600e3){const g=S.matches.filter(m=>m.setId===prev.setId);const w=g.filter(m=>m.result==='W').length;if(w<2&&g.length-w<2&&g.length<3){r.setId=prev.setId;r.game=g.length+1}}
   if(!r.setId){r.setId=rid();r.game=1}}else{r.game=0;r.setId=''}
- await save('matches',r);toast(`Partida registrada: ${r.result==='W'?'victoria':'derrota'} contra ${r.opp}`);drawLive()}
+ await save('matches',r);toast(`Partida registrada: ${r.result==='W'?'victoria':'derrota'} contra ${r.opp}${pt?' · '+pt.name:''}`);drawLive()}
 function drawLive(){const box=$('#livetop');if(!box)return;const r=liveRoom();const me=SD.user;const side=sideOf(r);const opp=side==='p2'?'p1':'p2';
  const todayM=S.matches.filter(m=>m.date===today());const w=todayM.filter(m=>m.result==='W').length;
  const oppTeam=r?r.team[opp]:[];const act=r?Object.entries(r.active).filter(([k])=>k.startsWith(opp)).map(([,v])=>toId(v)):[];
@@ -826,8 +828,11 @@ function drawLive(){const box=$('#livetop');if(!box)return;const r=liveRoom();co
  ${r?`<div><div class="tiny muted">${r.done?'Última partida':'Partida en curso'}${r.tier?' · '+esc(r.tier.replace(/^\[Gen 9 Champions\]\s*/,'')):''}</div><b>${side?'Contra '+esc(r.pl[opp]||'rival'):esc((r.pl.p1||'?')+' contra '+(r.pl.p2||'?'))}</b>
  <div style="display:grid;gap:6px;margin-top:8px">${oppTeam.map(n=>`<div class="row" style="${act.some(a=>a.startsWith(toId(n)))?'font-weight:800':''}"><span class="sp">${monChip(n)}</span><button class="sm ghost" data-livecalc="${esc(n)}">Calcular</button></div>`).join('')||'<span class="muted small">Esperando la vista previa…</span>'}</div></div>`:'<div class="muted small">Cuando empieces una partida verás aquí el equipo rival, con acceso directo a la calculadora.</div>'}
  <div><div class="tiny muted">Hoy</div><b>${todayM.length?`${w}-${todayM.length-w}`:'Sin partidas'}</b>${todayM.slice(-5).reverse().map(m=>`<div class="row small" style="margin-top:4px"><span class="badge ${m.result}">${m.result==='W'?'V':'D'}</span><span class="sp">contra ${esc(m.opp||'')}</span>${+m.elo?`<span class="muted">${esc(m.elo)}</span>`:''}</div>`).join('')}</div>`}
+function playTeam(){const t=teamById(S.cfg.playTeam)||teamById(S.cfg.team)||S.teams[0];return t||null}
+function drawPlayTeam(){const w=$('#playteam');if(!w)return;w.hidden=!(DESK&&view==='jugar'&&S.teams.length);if(w.hidden)return;const t=playTeam();const sel=$('#playsel');
+ sel.innerHTML=opts(S.teams.map(x=>[x.id,x.name]),t?t.id:'');sel.title='Las partidas que juegues se guardan en este equipo';sel.onchange=()=>{saveCfg({playTeam:sel.value,team:sel.value});toast('Las partidas se guardarán en '+((teamById(sel.value)||{}).name||'ese equipo'))}}
 function drawTools(){const box=$('#livetools');if(!box)return;box.innerHTML=`<div class="tiny muted">Llevar un equipo a Showdown</div><select id="sdteam">${opts(S.teams.map(t=>[t.id,t.name]),S.cfg.team||'')}</select><select id="sdfmt">${opts([['gen9championsvgc2026regmd','VGC 2026 Reg M-D'],['gen9championsvgc2026regmdbo3','VGC 2026 Reg M-D (Bo3)']],S.cfg.sdfmt||'gen9championsvgc2026regmd')}</select><button class="pri" data-act="sd-team" ${S.teams.length?'':'disabled'}>Mandar a Showdown</button><p class="note" style="margin:0">Aparece en el Teambuilder de Showdown, en la carpeta Burned.</p><button class="ghost sm" data-act="sd-reload">Recargar Showdown</button>`}
-function deskInit(){const pl=$('#play');pl.innerHTML='<webview id="sdview" src="about:blank" partition="persist:showdown"></webview><aside id="live" class="card"><div id="livetop" style="display:grid;gap:16px"></div><div id="livetools" style="display:grid;gap:8px;margin-top:18px"></div></aside>';
+function deskInit(){const pl=$('#play');pl.innerHTML='<webview id="sdview" src="about:blank" partition="persist:showdown"></webview>';
  const fit=()=>document.documentElement.style.setProperty('--toph',$('.top').offsetHeight+'px');fit();addEventListener('resize',fit);
  DESK.onUser(u=>{SD.user=u||'';if(u&&u!==S.cfg.showdown)saveCfg({showdown:u});drawLive()});DESK.onLines(sdLines);DESK.onFinished(sdFinished);
  DESK.showdownUser().then(u=>{SD.user=u||'';drawLive()}).catch(()=>{});drawLive();drawTools()}
@@ -1004,6 +1009,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  if(d.pcpage){pcPage+=+d.pcpage;pcSel=null;render();return}
  if(d.livecalc){const r=liveRoom();const side=sideOf(r);const ss=teamSets(teamById(S.cfg.team)||S.teams[0]);let mine=null;if(r&&side)for(const pos in r.active)if(pos.startsWith(side)){mine=ss.find(x=>toId(r.active[pos]).startsWith(toId(x.species)));if(mine)break}ensureCalc();if(mine)C.a=fromSet(mine);C.d=assumeSet(d.livecalc);location.hash='calc';return}
  if(d.act==='sd-team'){const t=teamById($('#sdteam').value);if(!t)return;saveCfg({sdfmt:$('#sdfmt').value});const r=await DESK.sendTeam(t.name,exportTeam(teamSets(t)),$('#sdfmt').value);toast(r&&r.ok?'Equipo en Showdown, carpeta Burned':'No se pudo: '+(r&&r.motivo||'error'));return}
+ if(d.act==='sd-send'){const t=teamById(editTeam&&editTeam.id);if(!t)return;const r=await DESK.sendTeam(t.name,exportTeam(teamSets(t)),S.cfg.sdfmt||'gen9championsvgc2026regmdbo3');if(r&&r.ok){saveCfg({playTeam:t.id,team:t.id})}toast(r&&r.ok?'Equipo en Showdown (carpeta Burned). Las partidas irán a este equipo':'No se pudo: '+(r&&r.motivo||'error'));return}
  if(d.act==='sd-reload'){DESK.reloadShowdown();return}
  if(d.close!=null){$('#dlg').close();return}
  if(d.opp!=null&&!b.matches('input,select')&&view==='panel'){F.opp=F.opp===d.opp?'':d.opp;render();return}
@@ -1025,6 +1031,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  else if(a==='o-copy'){const r=O.res;copy(exportSet(Object.assign({},r.set,{evs:r.best.evs,nature:r.best.nat})))}
  else if(a==='o-apply'){const r=O.res;const t=Object.assign({},teamById(O.team));const ss=teamSets(t);ss[O.mon]=Object.assign({},ss[O.mon],{evs:r.best.evs,nature:r.best.nat});t.text=exportTeam(ss);await save('teams',t);toast('Equipo actualizado')}
  else if(d.oadd){O.rivals=(O.rivals.trim()+'\n\n'+d.oadd).trim();render()}
+ else if(a==='adopt-orph'){const id=editTeam&&editTeam.id;if(!id)return;const os=S.matches.filter(m=>!teamById(m.team));for(const m of os){m.team=id;await save('matches',m)}toast(os.length+' partidas movidas a '+editTeam.name)}
  else if(a==='pdf-prep'){pdfPrep()}else if(a==='pdf-team'){pdfTeam(editTeam)}
  else if(a==='swap'){[C.a,C.d]=[C.d,C.a];srcOf('a');[CT.a,CT.d]=[CT.d,CT.a];render()}
  else if(a==='publish')publish();else if(a==='unpublish'){try{await db.doc('squad/'+uid).delete()}catch{}}
