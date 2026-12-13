@@ -476,8 +476,9 @@ const MU_STATES=['','lead','back'];
 function muGet(id){const t=teamById(id);if(!t)return null;t.matchups=t.matchups||[];return t}
 let muTimer=null;function muSave(id,rerender){const t=teamById(id);if(!t)return;clearTimeout(muTimer);muTimer=setTimeout(()=>{save('teams',t);gAutoPush(id)},rerender?0:600);if(rerender)render()}
 function matchupsView(id){const t=muGet(id);if(!t)return '';const mine=teamSets(t);const cur=t.matchups.find(m=>m.id===editTeam.mu)||null;
- const list=`<div class="mulist">${t.matchups.map(m=>{const rs=parseTeam(m.text||'');return `<button class="mucard${cur&&cur.id===m.id?' on':''}" data-mu="${esc(m.id)}"><b>${esc(m.name||'Rival')}</b><span class="mons">${rs.map(x=>sprite(x.species,'png','mini-spr')).join('')}</span><span class="tiny muted">${m.plans.length>1?'Plan A y B':'Plan A'}</span></button>`}).join('')}<button class="mucard new" data-act="mu-new"><b>+ Nuevo matchup</b><span class="tiny muted">Pokepaste o equipo pegado</span></button></div>`;
+ const list=`<div class="mulist">${t.matchups.map(m=>{const rs=parseTeam(m.text||'');return `<button class="mucard${cur&&cur.id===m.id?' on':''}" data-mu="${esc(m.id)}"><b>${esc(m.name||'Rival')}</b><span class="mons">${rs.map(x=>sprite(x.species,'png','mini-spr')).join('')}</span><span class="tiny muted">${m.plans.length>1?'Plan A y B':'Plan A'}</span></button>`}).join('')}<button class="mucard new" data-act="mu-new"><b>+ Nuevo matchup</b><span class="tiny muted">Pokepaste o equipo pegado</span></button>${t.matchups.length?`<button class="mucard new" data-act="mu-pdf"><b>Exportar PDF</b><span class="tiny muted">Todos los matchups</span></button>`:''}</div>`;
  if(!cur)return list+(t.matchups.length?'<p class="muted">Elige un matchup para ver tu plan.</p>':'');
+ if(cur.notes){const p0=cur.plans[0];p0.notes=(p0.notes?p0.notes+'\n\n':'')+cur.notes;cur.notes='';save('teams',t)}
  const rs=parseTeam(cur.text||'');
  const planCol=(pl,pi)=>{const st=i=>pl.lead.includes(i)?'lead':pl.back.includes(i)?'back':'';const pick=(arr)=>arr.map(i=>mine[i]).filter(Boolean);
   return `<div class="card muplan"><div class="row"><h3 class="sp" style="margin:0">Plan ${'AB'[pi]}</h3><span class="sp"></span>${cur.plans.length>1?`<button class="sm ghost" data-mudelplan="${pi}">Quitar</button>`:''}</div>
@@ -487,8 +488,7 @@ function matchupsView(id){const t=muGet(id);if(!t)return '';const mine=teamSets(
  return list+`<div class="card mutop"><div class="row"><input class="tb-name" data-muname value="${esc(cur.name||'')}" placeholder="Nombre del rival o arquetipo" style="font-size:18px"><span class="sp"></span><button class="sm" data-act="mu-calc">Calcular contra</button><button class="sm ghost" data-act="mu-edit">Cambiar equipo rival</button><button class="sm ghost" data-act="mu-del">Borrar</button></div>
  ${cur.editing?`<div style="display:grid;gap:8px;margin-top:10px"><input data-muurl placeholder="Enlace de pokepast.es" value="${esc(cur.paste||'')}"><textarea data-mutext rows="6" placeholder="…o pega el equipo rival en formato Showdown">${esc(cur.text||'')}</textarea><div class="row"><button class="pri sm" data-act="mu-load">Cargar equipo rival</button></div></div>`:
  `<div class="slots murival">${rs.map(x=>{const M=megaOf(x);const S0=M||sp(x.species);return `<div class="slot">${sprite(M?M.name:x.species,'png','slot-img')}<span class="slot-info"><b>${esc(x.species)}</b><span class="dots">${(S0?S0.types:[]).map(ty=>`<i style="background:${TC[ty]}" title="${TES[ty]}"></i>`).join('')}</span><span class="slot-item">${esc(x.item||'')}</span></span></div>`}).join('')}</div>`}</div>
- <div class="muplans">${cur.plans.map(planCol).join('')}${cur.plans.length<2?'<button class="card muadd" data-act="mu-addplan">+ Añadir plan B</button>':''}</div>
- <div class="card"><label>Notas generales<textarea data-munotes rows="4" placeholder="Amenazas, qué vigilar, qué hizo este rival en otras partidas…">${esc(cur.notes||'')}</textarea></label></div>`}
+ <div class="muplans">${cur.plans.map(planCol).join('')}${cur.plans.length<2?'<button class="card muadd" data-act="mu-addplan">+ Añadir plan B</button>':''}</div>`}
 async function muLoad(id,mu){const box=document;let txt=($('[data-mutext]')||{}).value||'';const u=($('[data-muurl]')||{}).value||'';
  const link=(u+' '+txt).match(/https?:\/\/pokepast\.es\/[0-9a-f]{8,}/i);let title='';
  if(link&&!parseTeam(txt).length){if(!DESK)throw new Error('Pega el texto del equipo');const j=await DESK.pokepaste(link[0]);txt=String(j.paste||'').replace(/\r/g,'');title=j.title||''}
@@ -786,6 +786,29 @@ function pdfKit(doc){const W=595,M=40;let y=0;const k={W,M,get y(){return y},set
    doc.text(`${s.ability||''} · ${s.nature} · ${S0?S0.types.map(t=>TES[t]).join('/'):''}`,x+10,yy+31);const ev=STATS.filter(q=>+s.evs[q]).map(q=>s.evs[q]+' '+SN[q]).join(' / ')||'sin puntos';doc.text('Puntos: '+ev,x+10,yy+43);
    if(S0){const st=statCalc(S0.bs,s.evs,s.nature);doc.text('Stats: '+STATS.map((q,n)=>SN[q]+' '+st[n]).join('  '),x+10,yy+55)}
    doc.setTextColor(42,18,16);doc.setFontSize(10);s.moves.forEach((m,n)=>doc.text('- '+((mv(m)||{}).name||m),x+10+(n%2)*(cw/2-4),yy+72+Math.floor(n/2)*14));const h=72+28+4;doc.roundedRect(x,top,cw,h,6,6,'S');maxh=Math.max(maxh,h)}y=top+maxh+12}}};return k}
+const imgCache={};function sprData(name){const k=toId((sp(name)||{name}).name);if(k in imgCache)return imgCache[k];return imgCache[k]=fetch(`sprites/png/${k}.png`).then(r=>r.ok?r.blob():null).then(b=>b&&new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)})).catch(()=>null)}
+async function pdfMatchups(t){if(!t)return;const mus=(t.matchups||[]).filter(m=>(m.text||'').trim());if(!mus.length)return toast('No hay matchups con equipo rival');let J;try{J=await loadPDF()}catch{toast('No se pudo cargar el generador de PDF');return}
+ const doc=new J({unit:'pt',format:'a4',orientation:'landscape'});const W=842,H=595,M=28;const mine=teamSets(t);const shown=x=>(megaOf(x)||{}).name||x.species;
+ const names=new Set(mine.map(shown));mus.forEach(m=>parseTeam(m.text).forEach(x=>names.add(shown(x))));const img={};await Promise.all([...names].map(async n=>{img[n]=await sprData(n)}));
+ const ink=[42,18,16],mute=[122,93,87],line=[234,216,208],soft=[251,243,239],acc=[255,98,36],band=[58,15,11];
+ const spr=(n,x,y,sz)=>{if(img[n]){try{doc.addImage(img[n],'PNG',x,y,sz,sz)}catch{}}else{const S0=sp(n);const c=S0&&TC[S0.types[0]]||'#c8b4ac';doc.setFillColor(c);doc.circle(x+sz/2,y+sz/2,sz/4,'F')}};
+ const head=(pg)=>{doc.setFillColor(...band);doc.rect(0,0,W,58,'F');doc.setFillColor(...acc);doc.circle(M+11,29,11,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text('Burned',M+30,27);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(240,201,189);doc.text('Matchups · '+t.name,M+30,43);
+  let x=W-M-6*40;mine.forEach((s,i)=>spr(shown(s),x+i*40,9,40));doc.setFontSize(8);doc.text(today()+' · pág. '+pg,W-M,54,{align:'right'})};
+ const top=72;let pg=1,y=top;head(pg);
+ const colOpp=M,wOpp=250,colPl=colOpp+wOpp+8,wPl=(W-M-colPl-16)/2;
+ for(const m of mus){const plans=(m.plans||[]).length?m.plans:[{lead:[],back:[],notes:''}];doc.setFont('helvetica','normal');doc.setFontSize(8.5);const nl=Math.max(0,...plans.slice(0,2).map(pl=>doc.splitTextToSize(pl.notes||'',wPl-16).length));const rowH=Math.min(H-top-24,Math.max(150,96+nl*10.5));if(y+rowH>H-20){doc.addPage();pg++;head(pg);y=top}
+  doc.setDrawColor(...line);doc.setFillColor(...soft);doc.roundedRect(colOpp,y,W-2*M,rowH-8,6,6,'FD');
+  doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(...ink);doc.text(doc.splitTextToSize(m.name||'Rival',wOpp-16)[0],colOpp+10,y+18);
+  const rs=parseTeam(m.text);rs.slice(0,6).forEach((x,i)=>{const cx=colOpp+8+(i%3)*78,cy=y+26+Math.floor(i/3)*56;spr(shown(x),cx+14,cy,44);doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(...mute);doc.text(doc.splitTextToSize(x.species,74)[0],cx+36,cy+50,{align:'center'})});
+  [0,1].forEach(pi=>{const x0=colPl+pi*(wPl+8);const pl=plans[pi];doc.setDrawColor(...line);doc.setFillColor(255,255,255);doc.roundedRect(x0,y+6,wPl,rowH-20,5,5,'FD');
+   if(!pl){doc.setFontSize(9);doc.setTextColor(...mute);doc.text('Sin plan B',x0+wPl/2,y+rowH/2,{align:'center'});return}
+   doc.setFillColor(...acc);doc.roundedRect(x0+8,y+12,44,14,3,3,'F');doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(255,255,255);doc.text('PLAN '+'AB'[pi],x0+30,y+22,{align:'center'});
+   doc.setTextColor(...mute);doc.setFontSize(7);doc.text('DELANTE',x0+60,y+22);doc.text('DETRÁS',x0+60+92,y+22);
+   (pl.lead||[]).slice(0,2).forEach((i,n)=>mine[i]&&spr(shown(mine[i]),x0+56+n*40,y+26,40));(pl.back||[]).slice(0,2).forEach((i,n)=>mine[i]&&spr(shown(mine[i]),x0+148+n*40,y+26,40));
+   doc.setDrawColor(...line);doc.line(x0+146,y+26,x0+146,y+64);
+   doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...ink);const ls=doc.splitTextToSize(pl.notes||'',wPl-16);const max=Math.floor((rowH-20-64)/10.5);ls.slice(0,max).forEach((l,n)=>doc.text(l,x0+8,y+76+n*10.5));if(ls.length>max){doc.setTextColor(...mute);doc.text('…',x0+wPl-12,y+rowH-18)}});
+  y+=rowH}
+ await savePDF(doc,`matchups-${toId(t.name)||'equipo'}.pdf`)}
 async function pdfPrep(){let J;try{J=await loadPDF()}catch{toast('No se pudo cargar el generador de PDF');return}const doc=new J({unit:'pt',format:'a4'});const k=pdfKit(doc);
  const list=filtered(F);const w=list.filter(m=>m.result==='W').length,n=list.length;const sh=x=>{const l=list.filter(m=>m.sheet===x);return l.length?pct(l.filter(m=>m.result==='W').length,l.length)+'%':'-'};const e=list.filter(m=>+m.elo);
  const fl=[F.session&&'Sesión: '+(S.sessions.find(s=>s.id===F.session)||{}).name,F.team&&'Equipo: '+(teamById(F.team)||{}).name,F.sheet&&F.sheet,F.opp&&'Rival lleva '+F.opp,F.lead&&'Lead '+F.lead].filter(Boolean).join(' · ')||'Todas las partidas';
@@ -912,7 +935,7 @@ async function accDo(op){const f=$('#accf');const err=$('#accerr');const btns=f?
 async function rejoinPending(){const codes=S.cfg.pendingRejoin||[];if(!codes.length)return;for(const c of codes){try{await DESK.cloud('join',{codigo:c,yo:gMyName()||'Yo'})}catch{}}saveCfg({pendingRejoin:[]});for(const id of Object.keys(S.cfg.gshared||{}))gAutoPush(id);G.at=0}
 async function accOut(){await DESK.cloud('logout');ACC=null;$('#dlg').close();drawAcct();setSync(true,'Guardado en este ordenador');G.groups=null;G.at=0;toast('Sesión cerrada. Tus datos siguen en este ordenador.');render()}
 /* GRUPO EN LA NUBE (escritorio) */
-function gTeamPayload(t,note){return {name:t.name,text:t.text,note:note||'',matches:S.matches.filter(m=>m.team===t.id).map(slimMatch),matchups:(t.matchups||[]).map(m=>({name:m.name,text:m.text,paste:m.paste,notes:m.notes,plans:m.plans}))}}
+function gTeamPayload(t,note){return {name:t.name,text:t.text,note:note||'',matches:S.matches.filter(m=>m.team===t.id).map(slimMatch),matchups:(t.matchups||[]).map(m=>({name:m.name,text:m.text,paste:m.paste,plans:m.plans}))}}
 const gPushT={};function gAutoPush(id){if(!DESK||!id)return;const sh=(S.cfg.gshared||{})[id];if(!sh)return;clearTimeout(gPushT[id]);gPushT[id]=setTimeout(async()=>{const t=teamById(id);if(!t)return;try{await DESK.cloud('put',{grupo:sh.g,tipo:'team',id,datos:gTeamPayload(t,sh.note)})}catch{}},1500)}
 const G={groups:null,cur:null,members:[],items:[],me:null,err:'',busy:false,other:false};
 async function gcall(op,args){const r=await DESK.cloud(op,args);if(r&&r.me)G.me=r.me;if(r&&r.error)throw new Error(r.error);return r?r.data:null}
@@ -1032,6 +1055,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  else if(a==='o-apply'){const r=O.res;const t=Object.assign({},teamById(O.team));const ss=teamSets(t);ss[O.mon]=Object.assign({},ss[O.mon],{evs:r.best.evs,nature:r.best.nat});t.text=exportTeam(ss);await save('teams',t);toast('Equipo actualizado')}
  else if(d.oadd){O.rivals=(O.rivals.trim()+'\n\n'+d.oadd).trim();render()}
  else if(a==='adopt-orph'){const id=editTeam&&editTeam.id;if(!id)return;const os=S.matches.filter(m=>!teamById(m.team));for(const m of os){m.team=id;await save('matches',m)}toast(os.length+' partidas movidas a '+editTeam.name)}
+ else if(a==='mu-pdf'){pdfMatchups(teamById(editTeam&&editTeam.id))}
  else if(a==='pdf-prep'){pdfPrep()}else if(a==='pdf-team'){pdfTeam(editTeam)}
  else if(a==='swap'){[C.a,C.d]=[C.d,C.a];srcOf('a');[CT.a,CT.d]=[CT.d,CT.a];render()}
  else if(a==='publish')publish();else if(a==='unpublish'){try{await db.doc('squad/'+uid).delete()}catch{}}
