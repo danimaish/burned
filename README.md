@@ -26,3 +26,5 @@ npm run dist:mac | dist:win | dist:linux
 ```
 
 Para publicar una versión: sube la versión en `package.json` y crea una etiqueta `vX.Y.Z`; GitHub Actions genera los instaladores y los adjunta a la release.
+
+Los sprites vienen de [PokeAPI/sprites](https://github.com/PokeAPI/sprites) y van dentro de la app, en `renderer/sprites`.
